@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { before, test } from "node:test";
+
+const base = (process.env.TEST_API_ORIGIN || "http://127.0.0.1:5173") + "/api/v1";
+async function call(path, body, status = 200) {
+  const response = await fetch(base + path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await response.json();
+  assert.equal(response.status, status, JSON.stringify(data));
+  return data;
+}
+
+let standard;
+let ticket;
+before(async () => {
+  function request(map) {
+    return { ...map.defaults, start_place_id: map.start_point.id, places: map.places, transitions: map.transitions, ticket: map.ticket };
+  }
+  standard = request(await call("/maps/default"));
+  ticket = request(await call("/maps/ticket"));
+});
+
+const routeCases = [
+  ["10:00, музыка, 60 мин", () => standard, ["C", "A"], "10:55"],
+  ["бюджет 40 мин", () => ({ ...standard, budget_minutes: 40 }), ["C"], "10:25"],
+  ["старт 10:35, бюджет 60 мин", () => ({ ...standard, start_time: "10:35" }), ["A"], "11:10"],
+  ["сеанс, бюджет 95 мин", () => ticket, ["C", "B", "A"], "11:35"],
+  ["сеанс, бюджет 90 мин", () => ({ ...ticket, budget_minutes: 90 }), ["C", "B"], "11:00", 5],
+];
+for (const [name, request, ids, finish, deficit] of routeCases) {
+  test(name, async () => {
+    const result = await call("/routes/plan", request());
+    assert.equal(result.status, "ok");
+    assert.deepEqual(result.route_ids, ids);
+    assert.equal(result.finish_time, finish);
+    if (deficit !== undefined) assert.equal(result.full_route_deficit_minutes, deficit);
+    if (ids.includes("B")) {
+      const session = result.route.find(stop => stop.is_ticket);
+      assert.equal(session.visit_start, "10:40");
+      assert.equal(session.visit_end, "11:00");
+      assert.equal(session.travel_minutes, 15);
+    }
+    if (ids.includes("B") && ids.includes("A")) assert.equal(result.route.at(-1).travel_minutes, 10);
+  });
+}
+
+async function completeArchive(request, time) {
+  const trip = await call("/trips", { request }, 201);
+  const continued = await call("/trips/" + trip.id + "/complete-visit", { place_id: "C", actual_end_time: time });
+  assert.equal(continued.deadline, trip.deadline);
+  assert.equal(continued.current_time, time);
+  assert.equal(continued.current_place_id, "C");
+  assert.deepEqual(continued.visited_place_ids, ["C"]);
+  assert.equal(continued.completed_visits[0].actual_end_time, time);
+  assert.deepEqual(await call("/trips/" + trip.id), continued);
+  return continued;
+}
+
+test("выход в 10:29 — A до 10:59 с исходным дедлайном", async () => {
+  const trip = await completeArchive(standard, "10:29");
+  assert.deepEqual(trip.current_route.route_ids, ["A"]);
+  assert.equal(trip.current_route.finish_time, "10:59");
+  assert.equal(trip.deadline, "11:00");
+});
+test("выход в 10:31 — пустое продолжение", async () => {
+  const trip = await completeArchive(standard, "10:31");
+  assert.deepEqual(trip.current_route.route_ids, []);
+  assert.equal(trip.current_route.status, "no_feasible_route");
+  assert.equal(trip.trip_status, "finished");
+  assert.equal(trip.deadline, "11:00");
+});
+test("опоздание на одну минуту блокирует маршрут до согласия", async () => {
+  const trip = await completeArchive(ticket, "10:26");
+  const path = "/trips/" + trip.id;
+  assert.equal(trip.trip_status, "awaiting_ticket_decision");
+  assert.equal(trip.current_route.earliest_ticket_arrival, "10:41");
+  assert.equal(trip.current_route.lateness_minutes, 1);
+  assert.deepEqual(trip.current_route.route_ids, []);
+  await call(path + "/skip-ticket", { confirm: false }, 409);
+  await call(path + "/replan", { ticket: null }, 409);
+  assert.deepEqual(await call(path), trip);
+  const continued = await call(path + "/skip-ticket", { confirm: true });
+  assert.equal(continued.ticket_status, "skipped");
+  assert.equal(continued.ticket_skip_confirmed, true);
+  assert.deepEqual(continued.current_route.route_ids, ["A"]);
+  assert.equal(continued.current_route.finish_time, "10:56");
+  assert.equal(continued.deadline, "11:35");
+  assert.deepEqual(continued.completed_visits, trip.completed_visits);
+});
+test("ровно до закрытия допустимо и без билета", async () => {
+  const result = await call("/routes/plan", { ...standard, start_time: "10:20" });
+  assert.deepEqual(result.route_ids, ["C", "A"]);
+  assert.equal(result.route[0].visit_end, "10:45");
+});
+test("пересчёт применяет доступность, а невалидная правка сохраняет маршрут", async () => {
+  const trip = await call("/trips", { request: standard }, 201);
+  const path = "/trips/" + trip.id;
+  const places = standard.places.map(place => place.id === "A" ? { ...place, available: false } : place);
+  const continued = await call(path + "/replan", { places });
+  assert.deepEqual(continued.current_route.route_ids, ["C"]);
+  assert.equal(continued.current_route.excluded_places.find(p => p.place_id === "A").reason, "unavailable");
+  await call(path + "/replan", { transitions: [] }, 422);
+  assert.deepEqual(await call(path), continued);
+});
+test("ожидание входит в бюджет", async () => {
+  const result = await call("/routes/plan", { ...standard, places: standard.places.map(p => p.id === "C" ? { ...p, available: false } : p) });
+  assert.deepEqual(result.route_ids, ["A"]);
+  assert.equal(result.waiting_minutes, 20);
+  assert.equal(result.total_minutes, 55);
+});
+test("демо не публикует синтетические результаты эксперимента", async () => {
+  const data = await call("/experiments/results", undefined, 404);
+  assert.equal(data.error.code, "EXPERIMENT_RESULTS_NOT_FOUND");
+});
