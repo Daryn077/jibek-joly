@@ -1,0 +1,146 @@
+{
+  "places": [
+    {
+      "id": "A",
+      "name": "Зал домбры",
+      "description": "Зал домбры",
+      "category": "Музыка",
+      "tags": [
+        "music"
+      ],
+      "open_time": "10:30",
+      "close_time": "12:00",
+      "duration_minutes": 25,
+      "available": true,
+      "x": 230,
+      "y": 90
+    },
+    {
+      "id": "B",
+      "name": "Мастерская орнамента",
+      "description": "Мастерская орнамента",
+      "category": "Ремёсла",
+      "tags": [
+        "crafts"
+      ],
+      "open_time": "10:00",
+      "close_time": "11:00",
+      "duration_minutes": 20,
+      "available": true,
+      "x": 420,
+      "y": 100
+    },
+    {
+      "id": "C",
+      "name": "Аудиоархив",
+      "description": "Аудиоархив",
+      "category": "Музыка",
+      "tags": [
+        "music"
+      ],
+      "open_time": "10:00",
+      "close_time": "10:45",
+      "duration_minutes": 15,
+      "available": true,
+      "x": 130,
+      "y": 260
+    },
+    {
+      "id": "D",
+      "name": "Фотогалерея",
+      "description": "Фотогалерея",
+      "category": "История",
+      "tags": [
+        "history"
+      ],
+      "open_time": "11:00",
+      "close_time": "13:00",
+      "duration_minutes": 20,
+      "available": true,
+      "x": 420,
+      "y": 270
+    }
+  ],
+  "transitions": [
+    {
+      "from_id": "S",
+      "to_id": "A",
+      "minutes": 10
+    },
+    {
+      "from_id": "S",
+      "to_id": "B",
+      "minutes": 10
+    },
+    {
+      "from_id": "S",
+      "to_id": "C",
+      "minutes": 10
+    },
+    {
+      "from_id": "S",
+      "to_id": "D",
+      "minutes": 10
+    },
+    {
+      "from_id": "A",
+      "to_id": "B",
+      "minutes": 5
+    },
+    {
+      "from_id": "A",
+      "to_id": "C",
+      "minutes": 5
+    },
+    {
+      "from_id": "A",
+      "to_id": "D",
+      "minutes": 5
+    },
+    {
+      "from_id": "B",
+      "to_id": "A",
+      "minutes": 5
+    },
+    {
+      "from_id": "B",
+      "to_id": "C",
+      "minutes": 5
+    },
+    {
+      "from_id": "B",
+      "to_id": "D",
+      "minutes": 5
+    },
+    {
+      "from_id": "C",
+      "to_id": "A",
+      "minutes": 5
+    },
+    {
+      "from_id": "C",
+      "to_id": "B",
+      "minutes": 5
+    },
+    {
+      "from_id": "C",
+      "to_id": "D",
+      "minutes": 5
+    },
+    {
+      "from_id": "D",
+      "to_id": "A",
+      "minutes": 5
+    },
+    {
+      "from_id": "D",
+      "to_id": "B",
+      "minutes": 5
+    },
+    {
+      "from_id": "D",
+      "to_id": "C",
+      "minutes": 5
+    }
+  ]
+}

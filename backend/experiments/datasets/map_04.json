@@ -1,0 +1,121 @@
+{
+  "name": "map_04",
+  "feature": "impossible",
+  "change_edge": [
+    "S",
+    "T"
+  ],
+  "input": {
+    "places": [
+      {
+        "id": "A",
+        "name": "Площадка A",
+        "tags": [
+          "music"
+        ],
+        "opening": 600,
+        "closing": 740,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "B",
+        "name": "Площадка B",
+        "tags": [
+          "music"
+        ],
+        "opening": 600,
+        "closing": 740,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "C",
+        "name": "Площадка C",
+        "tags": [
+          "music"
+        ],
+        "opening": 600,
+        "closing": 740,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "D",
+        "name": "Площадка D",
+        "tags": [
+          "music"
+        ],
+        "opening": 600,
+        "closing": 740,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "T",
+        "name": "Площадка T",
+        "tags": [
+          "craft"
+        ],
+        "opening": 600,
+        "closing": 740,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      }
+    ],
+    "transitions": {
+      "S": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 5,
+        "T": 20
+      },
+      "A": {
+        "B": 5,
+        "C": 5,
+        "D": 5,
+        "T": 20
+      },
+      "B": {
+        "A": 5,
+        "C": 5,
+        "D": 5,
+        "T": 20
+      },
+      "C": {
+        "A": 5,
+        "B": 5,
+        "D": 5,
+        "T": 20
+      },
+      "D": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "T": 20
+      },
+      "T": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 5
+      }
+    },
+    "start": 600,
+    "budget": 95,
+    "interest": "music",
+    "ticket": {
+      "place_id": "T",
+      "start": 610,
+      "end": 620
+    },
+    "history": [],
+    "ticket_waived": false
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "name": "map_03",
+  "feature": "greedy",
+  "change_edge": [
+    "B",
+    "T"
+  ],
+  "input": {
+    "places": [
+      {
+        "id": "A",
+        "name": "Площадка A",
+        "tags": [
+          "music"
+        ],
+        "opening": 600,
+        "closing": 650,
+        "duration": 5,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "B",
+        "name": "Площадка B",
+        "tags": [
+          "music"
+        ],
+        "opening": 600,
+        "closing": 650,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "C",
+        "name": "Площадка C",
+        "tags": [
+          "music"
+        ],
+        "opening": 660,
+        "closing": 740,
+        "duration": 5,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "D",
+        "name": "Площадка D",
+        "tags": [
+          "music"
+        ],
+        "opening": 660,
+        "closing": 740,
+        "duration": 5,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "E",
+        "name": "Площадка E",
+        "tags": [
+          "music"
+        ],
+        "opening": 660,
+        "closing": 740,
+        "duration": 5,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "F",
+        "name": "Площадка F",
+        "tags": [
+          "music"
+        ],
+        "opening": 660,
+        "closing": 740,
+        "duration": 5,
+        "available": true,
+        "description": "Учебная площадка"
+      },
+      {
+        "id": "T",
+        "name": "Площадка T",
+        "tags": [
+          "craft"
+        ],
+        "opening": 600,
+        "closing": 740,
+        "duration": 10,
+        "available": true,
+        "description": "Учебная площадка"
+      }
+    ],
+    "transitions": {
+      "S": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 5,
+        "E": 5,
+        "F": 5,
+        "T": 5
+      },
+      "A": {
+        "B": 45,
+        "C": 5,
+        "D": 5,
+        "E": 5,
+        "F": 5,
+        "T": 5
+      },
+      "B": {
+        "A": 5,
+        "C": 5,
+        "D": 5,
+        "E": 5,
+        "F": 5,
+        "T": 5
+      },
+      "C": {
+        "A": 5,
+        "B": 5,
+        "D": 5,
+        "E": 5,
+        "F": 5,
+        "T": 5
+      },
+      "D": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "E": 5,
+        "F": 5,
+        "T": 5
+      },
+      "E": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 5,
+        "F": 5,
+        "T": 5
+      },
+      "F": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 5,
+        "E": 5,
+        "T": 5
+      },
+      "T": {
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 5,
+        "E": 5,
+        "F": 5
+      }
+    },
+    "start": 600,
+    "budget": 95,
+    "interest": "music",
+    "ticket": {
+      "place_id": "T",
+      "start": 650,
+      "end": 660
+    },
+    "history": [],
+    "ticket_waived": false
+  }
+}

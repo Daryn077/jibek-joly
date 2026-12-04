@@ -1,0 +1,170 @@
+[
+  {
+    "scenario": "map_01/original",
+    "reachable": true,
+    "ids": [
+      "C",
+      "A",
+      "D",
+      "T",
+      "B"
+    ],
+    "visits": 4,
+    "finish": 680,
+    "waiting": 5,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_01/transition_plus_5",
+    "reachable": true,
+    "ids": [
+      "C",
+      "A",
+      "D",
+      "T",
+      "B"
+    ],
+    "visits": 4,
+    "finish": 680,
+    "waiting": 5,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_01/ticket_minus_5",
+    "reachable": true,
+    "ids": [
+      "C",
+      "A",
+      "T",
+      "D",
+      "B"
+    ],
+    "visits": 4,
+    "finish": 685,
+    "waiting": 10,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_02/original",
+    "reachable": true,
+    "ids": [
+      "A",
+      "C",
+      "D",
+      "T",
+      "E",
+      "B"
+    ],
+    "visits": 5,
+    "finish": 690,
+    "waiting": 0,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_02/transition_plus_5",
+    "reachable": true,
+    "ids": [
+      "A",
+      "C",
+      "D",
+      "T",
+      "E",
+      "B"
+    ],
+    "visits": 5,
+    "finish": 690,
+    "waiting": 0,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_02/ticket_minus_5",
+    "reachable": true,
+    "ids": [
+      "A",
+      "C",
+      "T",
+      "D",
+      "B"
+    ],
+    "visits": 4,
+    "finish": 685,
+    "waiting": 10,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_03/original",
+    "reachable": true,
+    "ids": [
+      "B",
+      "A",
+      "T",
+      "C",
+      "D",
+      "E"
+    ],
+    "visits": 5,
+    "finish": 690,
+    "waiting": 20,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_03/transition_plus_5",
+    "reachable": true,
+    "ids": [
+      "B",
+      "A",
+      "T",
+      "C",
+      "D",
+      "E"
+    ],
+    "visits": 5,
+    "finish": 690,
+    "waiting": 20,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_03/ticket_minus_5",
+    "reachable": true,
+    "ids": [
+      "B",
+      "A",
+      "T",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "visits": 6,
+    "finish": 695,
+    "waiting": 15,
+    "earliest": 605
+  },
+  {
+    "scenario": "map_04/original",
+    "reachable": false,
+    "ids": [],
+    "visits": 0,
+    "finish": 600,
+    "waiting": 0,
+    "earliest": 620
+  },
+  {
+    "scenario": "map_04/transition_plus_5",
+    "reachable": false,
+    "ids": [],
+    "visits": 0,
+    "finish": 600,
+    "waiting": 0,
+    "earliest": 625
+  },
+  {
+    "scenario": "map_04/ticket_minus_5",
+    "reachable": false,
+    "ids": [],
+    "visits": 0,
+    "finish": 600,
+    "waiting": 0,
+    "earliest": 620
+  }
+]

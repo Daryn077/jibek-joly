@@ -1,0 +1,37 @@
+﻿scenario,mode,expected_reachable,actual_reachable,expected_route,actual_route,expected_visits,actual_visits,expected_finish,actual_finish,waiting,reachability_correct,optimal,earliest_arrival,delay,runtime_ms
+map_01/original,A,True,True,C → A → D → T → B,A → C → T → B → D,4,4,680,695,20,True,False,,,0.1269
+map_01/original,B,True,True,C → A → D → T → B,C → A → D → T → B,4,4,680,680,5,True,True,,,0.0571
+map_01/original,C,True,True,C → A → D → T → B,C → A → D → T → B,4,4,680,680,5,True,True,,,1.3553
+map_01/transition_plus_5,A,True,True,C → A → D → T → B,A → C → T → B → D,4,4,680,695,20,True,False,,,0.0771
+map_01/transition_plus_5,B,True,True,C → A → D → T → B,C → A → D → T → B,4,4,680,680,5,True,True,,,0.0521
+map_01/transition_plus_5,C,True,True,C → A → D → T → B,C → A → D → T → B,4,4,680,680,5,True,True,,,1.4768
+map_01/ticket_minus_5,A,True,True,C → A → T → D → B,A → T → B → C,4,3,685,695,35,True,False,,,0.0705
+map_01/ticket_minus_5,B,True,True,C → A → T → D → B,C → A → T → D → B,4,4,685,685,10,True,True,,,0.0543
+map_01/ticket_minus_5,C,True,True,C → A → T → D → B,C → A → T → D → B,4,4,685,685,10,True,True,,,1.2354
+map_02/original,A,True,True,A → C → D → T → E → B,A → C → D → T → B → E,5,5,690,695,5,True,False,,,0.1233
+map_02/original,B,True,True,A → C → D → T → E → B,A → C → D → T → E → B,5,5,690,690,0,True,True,,,0.075
+map_02/original,C,True,True,A → C → D → T → E → B,A → C → D → T → E → B,5,5,690,690,0,True,True,,,3.2621
+map_02/transition_plus_5,A,True,True,A → C → D → T → E → B,A → C → D → T → B → E,5,5,690,695,5,True,False,,,0.0873
+map_02/transition_plus_5,B,True,True,A → C → D → T → E → B,A → C → D → T → E → B,5,5,690,690,0,True,True,,,0.0731
+map_02/transition_plus_5,C,True,True,A → C → D → T → E → B,A → C → D → T → E → B,5,5,690,690,0,True,True,,,2.7408
+map_02/ticket_minus_5,A,True,True,A → C → T → D → B,A → C → T → B → D,4,4,685,695,20,True,False,,,0.0794
+map_02/ticket_minus_5,B,True,True,A → C → T → D → B,A → C → T → D → B,4,4,685,685,10,True,True,,,0.0677
+map_02/ticket_minus_5,C,True,True,A → C → T → D → B,A → C → T → D → B,4,4,685,685,10,True,True,,,3.0468
+map_03/original,A,True,True,B → A → T → C → D → E,A → T → C → D → E,5,4,690,690,35,True,False,,,0.1647
+map_03/original,B,True,True,B → A → T → C → D → E,A → T → C → D → E,5,4,690,690,35,True,False,,,0.0699
+map_03/original,C,True,True,B → A → T → C → D → E,B → A → T → C → D → E,5,5,690,690,20,True,True,,,4.4804
+map_03/transition_plus_5,A,True,True,B → A → T → C → D → E,A → T → C → D → E,5,4,690,690,35,True,False,,,0.1202
+map_03/transition_plus_5,B,True,True,B → A → T → C → D → E,A → T → C → D → E,5,4,690,690,35,True,False,,,0.065
+map_03/transition_plus_5,C,True,True,B → A → T → C → D → E,B → A → T → C → D → E,5,5,690,690,20,True,True,,,3.8166
+map_03/ticket_minus_5,A,True,True,B → A → T → C → D → E → F,A → T → C → D → E → F,6,5,695,695,30,True,False,,,0.22
+map_03/ticket_minus_5,B,True,True,B → A → T → C → D → E → F,A → T → C → D → E → F,6,5,695,695,30,True,False,,,0.0811
+map_03/ticket_minus_5,C,True,True,B → A → T → C → D → E → F,B → A → T → C → D → E → F,6,6,695,695,15,True,True,,,4.5966
+map_04/original,A,False,False,,,0,0,600,600,0,True,False,620,10,0.0268
+map_04/original,B,False,False,,,0,0,600,600,0,True,False,620,10,0.0163
+map_04/original,C,False,False,,,0,0,600,600,0,True,False,620,10,0.2125
+map_04/transition_plus_5,A,False,False,,,0,0,600,600,0,True,False,625,15,0.0181
+map_04/transition_plus_5,B,False,False,,,0,0,600,600,0,True,False,625,15,0.013
+map_04/transition_plus_5,C,False,False,,,0,0,600,600,0,True,False,625,15,0.2445
+map_04/ticket_minus_5,A,False,False,,,0,0,600,600,0,True,False,620,15,0.0294
+map_04/ticket_minus_5,B,False,False,,,0,0,600,600,0,True,False,620,15,0.0134
+map_04/ticket_minus_5,C,False,False,,,0,0,600,600,0,True,False,620,15,0.2533

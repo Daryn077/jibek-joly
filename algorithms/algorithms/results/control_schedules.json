@@ -1,0 +1,681 @@
+{
+  "base_60": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "C",
+      "A"
+    ],
+    "visits": [
+      {
+        "place_id": "C",
+        "name": "Аудиоархив",
+        "from_id": "S",
+        "departure_time": "10:00",
+        "arrival_time": "10:10",
+        "start_time": "10:10",
+        "end_time": "10:25",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 15,
+        "is_ticket": false
+      },
+      {
+        "place_id": "A",
+        "name": "Зал домбры",
+        "from_id": "C",
+        "departure_time": "10:25",
+        "arrival_time": "10:30",
+        "start_time": "10:30",
+        "end_time": "10:55",
+        "wait_minutes": 0,
+        "transition_minutes": 5,
+        "visit_minutes": 25,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 2,
+    "start_time": "10:00",
+    "actual_time": "10:00",
+    "deadline": "11:00",
+    "end_time": "10:55",
+    "total_minutes": 55,
+    "elapsed_total_minutes": 55,
+    "remaining_minutes": 5,
+    "wait_minutes": 0,
+    "transition_minutes": 15,
+    "visit_minutes": 40,
+    "current_place_id": "S",
+    "visited_ids": [],
+    "excluded_places": [
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "none",
+      "reachable": null,
+      "place_id": null,
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": null,
+    "deficit_minutes": 0
+  },
+  "base_40": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "C"
+    ],
+    "visits": [
+      {
+        "place_id": "C",
+        "name": "Аудиоархив",
+        "from_id": "S",
+        "departure_time": "10:00",
+        "arrival_time": "10:10",
+        "start_time": "10:10",
+        "end_time": "10:25",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 15,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 1,
+    "start_time": "10:00",
+    "actual_time": "10:00",
+    "deadline": "10:40",
+    "end_time": "10:25",
+    "total_minutes": 25,
+    "elapsed_total_minutes": 25,
+    "remaining_minutes": 15,
+    "wait_minutes": 0,
+    "transition_minutes": 10,
+    "visit_minutes": 15,
+    "current_place_id": "S",
+    "visited_ids": [],
+    "excluded_places": [
+      {
+        "place_id": "A",
+        "reason": "direct_visit_exceeds_deadline"
+      },
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "none",
+      "reachable": null,
+      "place_id": null,
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": {
+      "route": [
+        "C",
+        "A"
+      ],
+      "end_time": "10:55",
+      "extra_minutes": 15,
+      "visit_count": 2
+    },
+    "deficit_minutes": 15
+  },
+  "late_start": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "A"
+    ],
+    "visits": [
+      {
+        "place_id": "A",
+        "name": "Зал домбры",
+        "from_id": "S",
+        "departure_time": "10:35",
+        "arrival_time": "10:45",
+        "start_time": "10:45",
+        "end_time": "11:10",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 25,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 1,
+    "start_time": "10:35",
+    "actual_time": "10:35",
+    "deadline": "11:35",
+    "end_time": "11:10",
+    "total_minutes": 35,
+    "elapsed_total_minutes": 35,
+    "remaining_minutes": 25,
+    "wait_minutes": 0,
+    "transition_minutes": 10,
+    "visit_minutes": 25,
+    "current_place_id": "S",
+    "visited_ids": [],
+    "excluded_places": [
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "C",
+        "reason": "direct_visit_after_closing"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "none",
+      "reachable": null,
+      "place_id": null,
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": null,
+    "deficit_minutes": 0
+  },
+  "exit_C_10:29": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "A"
+    ],
+    "visits": [
+      {
+        "place_id": "A",
+        "name": "Зал домбры",
+        "from_id": "C",
+        "departure_time": "10:29",
+        "arrival_time": "10:34",
+        "start_time": "10:34",
+        "end_time": "10:59",
+        "wait_minutes": 0,
+        "transition_minutes": 5,
+        "visit_minutes": 25,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 1,
+    "start_time": "10:00",
+    "actual_time": "10:29",
+    "deadline": "11:00",
+    "end_time": "10:59",
+    "total_minutes": 30,
+    "elapsed_total_minutes": 59,
+    "remaining_minutes": 1,
+    "wait_minutes": 0,
+    "transition_minutes": 5,
+    "visit_minutes": 25,
+    "current_place_id": "C",
+    "visited_ids": [
+      "C"
+    ],
+    "excluded_places": [
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "C",
+        "reason": "already_visited"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "none",
+      "reachable": null,
+      "place_id": null,
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": null,
+    "deficit_minutes": 0
+  },
+  "exit_C_10:31": {
+    "algorithm": "C",
+    "status": "no_feasible_visits",
+    "route": [],
+    "visits": [],
+    "visit_count": 0,
+    "start_time": "10:00",
+    "actual_time": "10:31",
+    "deadline": "11:00",
+    "end_time": "10:31",
+    "total_minutes": 0,
+    "elapsed_total_minutes": 31,
+    "remaining_minutes": 29,
+    "wait_minutes": 0,
+    "transition_minutes": 0,
+    "visit_minutes": 0,
+    "current_place_id": "C",
+    "visited_ids": [
+      "C"
+    ],
+    "excluded_places": [
+      {
+        "place_id": "A",
+        "reason": "direct_visit_exceeds_deadline"
+      },
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "C",
+        "reason": "already_visited"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "none",
+      "reachable": null,
+      "place_id": null,
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": {
+      "route": [
+        "A"
+      ],
+      "end_time": "11:01",
+      "extra_minutes": 1,
+      "visit_count": 1
+    },
+    "deficit_minutes": 1
+  },
+  "exact_closing": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "C",
+      "A"
+    ],
+    "visits": [
+      {
+        "place_id": "C",
+        "name": "Аудиоархив",
+        "from_id": "S",
+        "departure_time": "10:20",
+        "arrival_time": "10:30",
+        "start_time": "10:30",
+        "end_time": "10:45",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 15,
+        "is_ticket": false
+      },
+      {
+        "place_id": "A",
+        "name": "Зал домбры",
+        "from_id": "C",
+        "departure_time": "10:45",
+        "arrival_time": "10:50",
+        "start_time": "10:50",
+        "end_time": "11:15",
+        "wait_minutes": 0,
+        "transition_minutes": 5,
+        "visit_minutes": 25,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 2,
+    "start_time": "10:20",
+    "actual_time": "10:20",
+    "deadline": "11:20",
+    "end_time": "11:15",
+    "total_minutes": 55,
+    "elapsed_total_minutes": 55,
+    "remaining_minutes": 5,
+    "wait_minutes": 0,
+    "transition_minutes": 15,
+    "visit_minutes": 40,
+    "current_place_id": "S",
+    "visited_ids": [],
+    "excluded_places": [
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "none",
+      "reachable": null,
+      "place_id": null,
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": null,
+    "deficit_minutes": 0
+  },
+  "ticket_90": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "C",
+      "B"
+    ],
+    "visits": [
+      {
+        "place_id": "C",
+        "name": "Аудиоархив",
+        "from_id": "S",
+        "departure_time": "10:00",
+        "arrival_time": "10:10",
+        "start_time": "10:10",
+        "end_time": "10:25",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 15,
+        "is_ticket": false
+      },
+      {
+        "place_id": "B",
+        "name": "Мастерская орнамента",
+        "from_id": "C",
+        "departure_time": "10:25",
+        "arrival_time": "10:40",
+        "start_time": "10:40",
+        "end_time": "11:00",
+        "wait_minutes": 0,
+        "transition_minutes": 15,
+        "visit_minutes": 20,
+        "is_ticket": true
+      }
+    ],
+    "visit_count": 2,
+    "start_time": "10:00",
+    "actual_time": "10:00",
+    "deadline": "11:30",
+    "end_time": "11:00",
+    "total_minutes": 60,
+    "elapsed_total_minutes": 60,
+    "remaining_minutes": 30,
+    "wait_minutes": 0,
+    "transition_minutes": 25,
+    "visit_minutes": 35,
+    "current_place_id": "S",
+    "visited_ids": [],
+    "excluded_places": [
+      {
+        "place_id": "A",
+        "reason": "not_selected_by_algorithm"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "scheduled",
+      "reachable": true,
+      "place_id": "B",
+      "start_time": "10:40",
+      "end_time": "11:00",
+      "arrival_time": "10:40",
+      "late_minutes": 0,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": 0,
+    "full_route": {
+      "route": [
+        "C",
+        "B",
+        "A"
+      ],
+      "end_time": "11:35",
+      "extra_minutes": 5,
+      "visit_count": 3
+    },
+    "deficit_minutes": 5
+  },
+  "ticket_95": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "C",
+      "B",
+      "A"
+    ],
+    "visits": [
+      {
+        "place_id": "C",
+        "name": "Аудиоархив",
+        "from_id": "S",
+        "departure_time": "10:00",
+        "arrival_time": "10:10",
+        "start_time": "10:10",
+        "end_time": "10:25",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 15,
+        "is_ticket": false
+      },
+      {
+        "place_id": "B",
+        "name": "Мастерская орнамента",
+        "from_id": "C",
+        "departure_time": "10:25",
+        "arrival_time": "10:40",
+        "start_time": "10:40",
+        "end_time": "11:00",
+        "wait_minutes": 0,
+        "transition_minutes": 15,
+        "visit_minutes": 20,
+        "is_ticket": true
+      },
+      {
+        "place_id": "A",
+        "name": "Зал домбры",
+        "from_id": "B",
+        "departure_time": "11:00",
+        "arrival_time": "11:10",
+        "start_time": "11:10",
+        "end_time": "11:35",
+        "wait_minutes": 0,
+        "transition_minutes": 10,
+        "visit_minutes": 25,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 3,
+    "start_time": "10:00",
+    "actual_time": "10:00",
+    "deadline": "11:35",
+    "end_time": "11:35",
+    "total_minutes": 95,
+    "elapsed_total_minutes": 95,
+    "remaining_minutes": 0,
+    "wait_minutes": 0,
+    "transition_minutes": 35,
+    "visit_minutes": 60,
+    "current_place_id": "S",
+    "visited_ids": [],
+    "excluded_places": [
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "scheduled",
+      "reachable": true,
+      "place_id": "B",
+      "start_time": "10:40",
+      "end_time": "11:00",
+      "arrival_time": "10:40",
+      "late_minutes": 0,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": 0,
+    "full_route": null,
+    "deficit_minutes": 0
+  },
+  "ticket_late_1": {
+    "algorithm": "C",
+    "status": "ticket_unreachable",
+    "route": [],
+    "visits": [],
+    "visit_count": 0,
+    "start_time": "10:00",
+    "actual_time": "10:26",
+    "deadline": "11:35",
+    "end_time": "10:26",
+    "total_minutes": 0,
+    "elapsed_total_minutes": 26,
+    "remaining_minutes": 69,
+    "wait_minutes": 0,
+    "transition_minutes": 0,
+    "visit_minutes": 0,
+    "current_place_id": "C",
+    "visited_ids": [
+      "C"
+    ],
+    "excluded_places": [
+      {
+        "place_id": "A",
+        "reason": "ticket_unreachable_confirmation_required"
+      },
+      {
+        "place_id": "B",
+        "reason": "ticket_unreachable_confirmation_required"
+      },
+      {
+        "place_id": "C",
+        "reason": "already_visited"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "unreachable",
+      "reachable": false,
+      "place_id": "B",
+      "start_time": "10:40",
+      "end_time": "11:00",
+      "earliest_arrival": "10:41",
+      "late_minutes": 1,
+      "deficit_minutes": 0,
+      "reasons": [
+        "ticket_late"
+      ],
+      "requires_skip_confirmation": true
+    },
+    "late_minutes": 1,
+    "full_route": null,
+    "deficit_minutes": 0
+  },
+  "ticket_skipped": {
+    "algorithm": "C",
+    "status": "ok",
+    "route": [
+      "A"
+    ],
+    "visits": [
+      {
+        "place_id": "A",
+        "name": "Зал домбры",
+        "from_id": "C",
+        "departure_time": "10:26",
+        "arrival_time": "10:31",
+        "start_time": "10:31",
+        "end_time": "10:56",
+        "wait_minutes": 0,
+        "transition_minutes": 5,
+        "visit_minutes": 25,
+        "is_ticket": false
+      }
+    ],
+    "visit_count": 1,
+    "start_time": "10:00",
+    "actual_time": "10:26",
+    "deadline": "11:35",
+    "end_time": "10:56",
+    "total_minutes": 30,
+    "elapsed_total_minutes": 56,
+    "remaining_minutes": 39,
+    "wait_minutes": 0,
+    "transition_minutes": 5,
+    "visit_minutes": 25,
+    "current_place_id": "C",
+    "visited_ids": [
+      "C"
+    ],
+    "excluded_places": [
+      {
+        "place_id": "B",
+        "reason": "interest_mismatch"
+      },
+      {
+        "place_id": "C",
+        "reason": "already_visited"
+      },
+      {
+        "place_id": "D",
+        "reason": "interest_mismatch"
+      }
+    ],
+    "ticket": {
+      "status": "skipped",
+      "reachable": null,
+      "place_id": "B",
+      "late_minutes": null,
+      "deficit_minutes": 0,
+      "reasons": [],
+      "requires_skip_confirmation": false
+    },
+    "late_minutes": null,
+    "full_route": null,
+    "deficit_minutes": 0
+  }
+}

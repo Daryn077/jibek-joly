@@ -1,0 +1,1 @@
+PASS: Chromium UI smoke (bridge), basic/invalid/ticket/replan/consent/reload/catalog/analytics/export/mobile

@@ -1,0 +1,86 @@
+{
+  "places": [
+    {
+      "id": "A",
+      "name": "Зал домбры",
+      "tags": [
+        "music"
+      ],
+      "opening": 630,
+      "closing": 720,
+      "duration": 25,
+      "available": true,
+      "description": "Звучание домбры и история казахской музыкальной традиции."
+    },
+    {
+      "id": "B",
+      "name": "Мастерская орнамента",
+      "tags": [
+        "craft"
+      ],
+      "opening": 600,
+      "closing": 660,
+      "duration": 20,
+      "available": true,
+      "description": "Традиционные узоры и ремесленные техники Казахстана."
+    },
+    {
+      "id": "C",
+      "name": "Аудиоархив",
+      "tags": [
+        "music"
+      ],
+      "opening": 600,
+      "closing": 645,
+      "duration": 15,
+      "available": true,
+      "description": "Записи народных мелодий и устных историй."
+    },
+    {
+      "id": "D",
+      "name": "Фотогалерея",
+      "tags": [
+        "history"
+      ],
+      "opening": 660,
+      "closing": 780,
+      "duration": 20,
+      "available": true,
+      "description": "История края в фотографиях и визуальных материалах."
+    }
+  ],
+  "transitions": {
+    "S": {
+      "A": 10,
+      "B": 10,
+      "C": 10,
+      "D": 10
+    },
+    "A": {
+      "B": 5,
+      "C": 5,
+      "D": 5
+    },
+    "B": {
+      "A": 5,
+      "C": 5,
+      "D": 5
+    },
+    "C": {
+      "A": 5,
+      "B": 5,
+      "D": 5
+    },
+    "D": {
+      "A": 5,
+      "B": 5,
+      "C": 5
+    }
+  },
+  "start": 600,
+  "budget": 60,
+  "interest": "music",
+  "ticket": null,
+  "history": [],
+  "ticket_waived": false
+}

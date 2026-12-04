@@ -1,0 +1,1510 @@
+{
+  "summary": [
+    {
+      "mode": "A",
+      "reachability_correct": 12,
+      "optimal": 0,
+      "feasible": 9,
+      "total": 12
+    },
+    {
+      "mode": "B",
+      "reachability_correct": 12,
+      "optimal": 6,
+      "feasible": 9,
+      "total": 12
+    },
+    {
+      "mode": "C",
+      "reachability_correct": 12,
+      "optimal": 9,
+      "feasible": 9,
+      "total": 12
+    }
+  ],
+  "rows": [
+    {
+      "scenario": "map_01/original",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → D → T → B",
+      "actual_route": "A → C → T → B → D",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 680,
+      "actual_finish": 695,
+      "waiting": 20,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.1269
+    },
+    {
+      "scenario": "map_01/original",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → D → T → B",
+      "actual_route": "C → A → D → T → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 680,
+      "actual_finish": 680,
+      "waiting": 5,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0571
+    },
+    {
+      "scenario": "map_01/original",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → D → T → B",
+      "actual_route": "C → A → D → T → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 680,
+      "actual_finish": 680,
+      "waiting": 5,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 1.3553
+    },
+    {
+      "scenario": "map_01/transition_plus_5",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → D → T → B",
+      "actual_route": "A → C → T → B → D",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 680,
+      "actual_finish": 695,
+      "waiting": 20,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0771
+    },
+    {
+      "scenario": "map_01/transition_plus_5",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → D → T → B",
+      "actual_route": "C → A → D → T → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 680,
+      "actual_finish": 680,
+      "waiting": 5,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0521
+    },
+    {
+      "scenario": "map_01/transition_plus_5",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → D → T → B",
+      "actual_route": "C → A → D → T → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 680,
+      "actual_finish": 680,
+      "waiting": 5,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 1.4768
+    },
+    {
+      "scenario": "map_01/ticket_minus_5",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → T → D → B",
+      "actual_route": "A → T → B → C",
+      "expected_visits": 4,
+      "actual_visits": 3,
+      "expected_finish": 685,
+      "actual_finish": 695,
+      "waiting": 35,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0705
+    },
+    {
+      "scenario": "map_01/ticket_minus_5",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → T → D → B",
+      "actual_route": "C → A → T → D → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 685,
+      "actual_finish": 685,
+      "waiting": 10,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0543
+    },
+    {
+      "scenario": "map_01/ticket_minus_5",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "C → A → T → D → B",
+      "actual_route": "C → A → T → D → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 685,
+      "actual_finish": 685,
+      "waiting": 10,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 1.2354
+    },
+    {
+      "scenario": "map_02/original",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → D → T → E → B",
+      "actual_route": "A → C → D → T → B → E",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 695,
+      "waiting": 5,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.1233
+    },
+    {
+      "scenario": "map_02/original",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → D → T → E → B",
+      "actual_route": "A → C → D → T → E → B",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.075
+    },
+    {
+      "scenario": "map_02/original",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → D → T → E → B",
+      "actual_route": "A → C → D → T → E → B",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 3.2621
+    },
+    {
+      "scenario": "map_02/transition_plus_5",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → D → T → E → B",
+      "actual_route": "A → C → D → T → B → E",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 695,
+      "waiting": 5,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0873
+    },
+    {
+      "scenario": "map_02/transition_plus_5",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → D → T → E → B",
+      "actual_route": "A → C → D → T → E → B",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0731
+    },
+    {
+      "scenario": "map_02/transition_plus_5",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → D → T → E → B",
+      "actual_route": "A → C → D → T → E → B",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 2.7408
+    },
+    {
+      "scenario": "map_02/ticket_minus_5",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → T → D → B",
+      "actual_route": "A → C → T → B → D",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 685,
+      "actual_finish": 695,
+      "waiting": 20,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0794
+    },
+    {
+      "scenario": "map_02/ticket_minus_5",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → T → D → B",
+      "actual_route": "A → C → T → D → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 685,
+      "actual_finish": 685,
+      "waiting": 10,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0677
+    },
+    {
+      "scenario": "map_02/ticket_minus_5",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "A → C → T → D → B",
+      "actual_route": "A → C → T → D → B",
+      "expected_visits": 4,
+      "actual_visits": 4,
+      "expected_finish": 685,
+      "actual_finish": 685,
+      "waiting": 10,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 3.0468
+    },
+    {
+      "scenario": "map_03/original",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E",
+      "actual_route": "A → T → C → D → E",
+      "expected_visits": 5,
+      "actual_visits": 4,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 35,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.1647
+    },
+    {
+      "scenario": "map_03/original",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E",
+      "actual_route": "A → T → C → D → E",
+      "expected_visits": 5,
+      "actual_visits": 4,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 35,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0699
+    },
+    {
+      "scenario": "map_03/original",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E",
+      "actual_route": "B → A → T → C → D → E",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 20,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 4.4804
+    },
+    {
+      "scenario": "map_03/transition_plus_5",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E",
+      "actual_route": "A → T → C → D → E",
+      "expected_visits": 5,
+      "actual_visits": 4,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 35,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.1202
+    },
+    {
+      "scenario": "map_03/transition_plus_5",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E",
+      "actual_route": "A → T → C → D → E",
+      "expected_visits": 5,
+      "actual_visits": 4,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 35,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.065
+    },
+    {
+      "scenario": "map_03/transition_plus_5",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E",
+      "actual_route": "B → A → T → C → D → E",
+      "expected_visits": 5,
+      "actual_visits": 5,
+      "expected_finish": 690,
+      "actual_finish": 690,
+      "waiting": 20,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 3.8166
+    },
+    {
+      "scenario": "map_03/ticket_minus_5",
+      "mode": "A",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E → F",
+      "actual_route": "A → T → C → D → E → F",
+      "expected_visits": 6,
+      "actual_visits": 5,
+      "expected_finish": 695,
+      "actual_finish": 695,
+      "waiting": 30,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.22
+    },
+    {
+      "scenario": "map_03/ticket_minus_5",
+      "mode": "B",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E → F",
+      "actual_route": "A → T → C → D → E → F",
+      "expected_visits": 6,
+      "actual_visits": 5,
+      "expected_finish": 695,
+      "actual_finish": 695,
+      "waiting": 30,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 0.0811
+    },
+    {
+      "scenario": "map_03/ticket_minus_5",
+      "mode": "C",
+      "expected_reachable": true,
+      "actual_reachable": true,
+      "expected_route": "B → A → T → C → D → E → F",
+      "actual_route": "B → A → T → C → D → E → F",
+      "expected_visits": 6,
+      "actual_visits": 6,
+      "expected_finish": 695,
+      "actual_finish": 695,
+      "waiting": 15,
+      "reachability_correct": true,
+      "optimal": true,
+      "earliest_arrival": null,
+      "delay": null,
+      "runtime_ms": 4.5966
+    },
+    {
+      "scenario": "map_04/original",
+      "mode": "A",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 620,
+      "delay": 10,
+      "runtime_ms": 0.0268
+    },
+    {
+      "scenario": "map_04/original",
+      "mode": "B",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 620,
+      "delay": 10,
+      "runtime_ms": 0.0163
+    },
+    {
+      "scenario": "map_04/original",
+      "mode": "C",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 620,
+      "delay": 10,
+      "runtime_ms": 0.2125
+    },
+    {
+      "scenario": "map_04/transition_plus_5",
+      "mode": "A",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 625,
+      "delay": 15,
+      "runtime_ms": 0.0181
+    },
+    {
+      "scenario": "map_04/transition_plus_5",
+      "mode": "B",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 625,
+      "delay": 15,
+      "runtime_ms": 0.013
+    },
+    {
+      "scenario": "map_04/transition_plus_5",
+      "mode": "C",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 625,
+      "delay": 15,
+      "runtime_ms": 0.2445
+    },
+    {
+      "scenario": "map_04/ticket_minus_5",
+      "mode": "A",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 620,
+      "delay": 15,
+      "runtime_ms": 0.0294
+    },
+    {
+      "scenario": "map_04/ticket_minus_5",
+      "mode": "B",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 620,
+      "delay": 15,
+      "runtime_ms": 0.0134
+    },
+    {
+      "scenario": "map_04/ticket_minus_5",
+      "mode": "C",
+      "expected_reachable": false,
+      "actual_reachable": false,
+      "expected_route": "",
+      "actual_route": "",
+      "expected_visits": 0,
+      "actual_visits": 0,
+      "expected_finish": 600,
+      "actual_finish": 600,
+      "waiting": 0,
+      "reachability_correct": true,
+      "optimal": false,
+      "earliest_arrival": 620,
+      "delay": 15,
+      "runtime_ms": 0.2533
+    }
+  ],
+  "controls": [
+    {
+      "scenario": "basic60",
+      "A": {
+        "reachable": true,
+        "ids": [
+          "A"
+        ],
+        "visits": 1,
+        "finish": 655,
+        "waiting": 20,
+        "earliest": null
+      },
+      "C": {
+        "ids": [
+          "C",
+          "A"
+        ],
+        "visits": 2,
+        "finish": 655,
+        "waiting": 0
+      },
+      "reference": {
+        "reachable": true,
+        "ids": [
+          "C",
+          "A"
+        ],
+        "visits": 2,
+        "finish": 655,
+        "waiting": 0,
+        "earliest": null
+      }
+    },
+    {
+      "scenario": "basic40",
+      "A": {
+        "reachable": true,
+        "ids": [
+          "C"
+        ],
+        "visits": 1,
+        "finish": 625,
+        "waiting": 0,
+        "earliest": null
+      },
+      "C": {
+        "ids": [
+          "C"
+        ],
+        "visits": 1,
+        "finish": 625,
+        "waiting": 0
+      },
+      "reference": {
+        "reachable": true,
+        "ids": [
+          "C"
+        ],
+        "visits": 1,
+        "finish": 625,
+        "waiting": 0,
+        "earliest": null
+      }
+    },
+    {
+      "scenario": "late",
+      "A": {
+        "reachable": true,
+        "ids": [
+          "A"
+        ],
+        "visits": 1,
+        "finish": 670,
+        "waiting": 0,
+        "earliest": null
+      },
+      "C": {
+        "ids": [
+          "A"
+        ],
+        "visits": 1,
+        "finish": 670,
+        "waiting": 0
+      },
+      "reference": {
+        "reachable": true,
+        "ids": [
+          "A"
+        ],
+        "visits": 1,
+        "finish": 670,
+        "waiting": 0,
+        "earliest": null
+      }
+    },
+    {
+      "scenario": "exact_close",
+      "A": {
+        "reachable": true,
+        "ids": [
+          "A"
+        ],
+        "visits": 1,
+        "finish": 655,
+        "waiting": 0,
+        "earliest": null
+      },
+      "C": {
+        "ids": [
+          "C",
+          "A"
+        ],
+        "visits": 2,
+        "finish": 675,
+        "waiting": 0
+      },
+      "reference": {
+        "reachable": true,
+        "ids": [
+          "C",
+          "A"
+        ],
+        "visits": 2,
+        "finish": 675,
+        "waiting": 0,
+        "earliest": null
+      }
+    }
+  ],
+  "ticket_controls": [
+    {
+      "scenario": "ticket90",
+      "input": {
+        "places": [
+          {
+            "id": "A",
+            "name": "Зал домбры",
+            "tags": [
+              "music"
+            ],
+            "opening": 630,
+            "closing": 720,
+            "duration": 25,
+            "available": true,
+            "description": "Звучание домбры и история казахской музыкальной традиции."
+          },
+          {
+            "id": "B",
+            "name": "Мастерская орнамента",
+            "tags": [
+              "craft"
+            ],
+            "opening": 600,
+            "closing": 660,
+            "duration": 20,
+            "available": true,
+            "description": "Традиционные узоры и ремесленные техники Казахстана."
+          },
+          {
+            "id": "C",
+            "name": "Аудиоархив",
+            "tags": [
+              "music"
+            ],
+            "opening": 600,
+            "closing": 645,
+            "duration": 15,
+            "available": true,
+            "description": "Записи народных мелодий и устных историй."
+          },
+          {
+            "id": "D",
+            "name": "Фотогалерея",
+            "tags": [
+              "history"
+            ],
+            "opening": 660,
+            "closing": 780,
+            "duration": 20,
+            "available": true,
+            "description": "История края в фотографиях и визуальных материалах."
+          }
+        ],
+        "transitions": {
+          "S": {
+            "A": 10,
+            "B": 10,
+            "C": 10,
+            "D": 10
+          },
+          "A": {
+            "B": 5,
+            "C": 5,
+            "D": 5
+          },
+          "B": {
+            "A": 10,
+            "C": 5,
+            "D": 5
+          },
+          "C": {
+            "A": 5,
+            "B": 15,
+            "D": 5
+          },
+          "D": {
+            "A": 5,
+            "B": 5,
+            "C": 5
+          }
+        },
+        "start": 600,
+        "budget": 90,
+        "interest": "music",
+        "ticket": {
+          "place_id": "B",
+          "start": 640,
+          "end": 660
+        },
+        "history": [],
+        "ticket_waived": false
+      },
+      "result": {
+        "status": "ok",
+        "message": "Оптимальный маршрут рассчитан.",
+        "stops": [
+          {
+            "place_id": "C",
+            "travel": 10,
+            "arrival": 610,
+            "wait": 0,
+            "start": 610,
+            "end": 625,
+            "kind": "visit",
+            "actual_end": null
+          },
+          {
+            "place_id": "B",
+            "travel": 15,
+            "arrival": 640,
+            "wait": 0,
+            "start": 640,
+            "end": 660,
+            "kind": "ticket",
+            "actual_end": null
+          }
+        ],
+        "history": [],
+        "route_ids": [
+          "C",
+          "B"
+        ],
+        "deadline": 690,
+        "finish": 660,
+        "total_minutes": 60,
+        "remaining_minutes": 30,
+        "additional_visits": 1,
+        "waiting_minutes": 0,
+        "travel_minutes": 25,
+        "ticket_reachable": true,
+        "ticket_reason": null,
+        "earliest_ticket_arrival": 610,
+        "delay_minutes": 0,
+        "extra_budget_needed": 5,
+        "extended_route": [
+          "C",
+          "B",
+          "A"
+        ],
+        "excluded": [
+          {
+            "place_id": "A",
+            "reason": "при добавлении в конец не хватает 5 мин (выход 11:35). Другие порядки проверены оптимизатором."
+          },
+          {
+            "place_id": "D",
+            "reason": "Не соответствует выбранному интересу."
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "ticket95",
+      "input": {
+        "places": [
+          {
+            "id": "A",
+            "name": "Зал домбры",
+            "tags": [
+              "music"
+            ],
+            "opening": 630,
+            "closing": 720,
+            "duration": 25,
+            "available": true,
+            "description": "Звучание домбры и история казахской музыкальной традиции."
+          },
+          {
+            "id": "B",
+            "name": "Мастерская орнамента",
+            "tags": [
+              "craft"
+            ],
+            "opening": 600,
+            "closing": 660,
+            "duration": 20,
+            "available": true,
+            "description": "Традиционные узоры и ремесленные техники Казахстана."
+          },
+          {
+            "id": "C",
+            "name": "Аудиоархив",
+            "tags": [
+              "music"
+            ],
+            "opening": 600,
+            "closing": 645,
+            "duration": 15,
+            "available": true,
+            "description": "Записи народных мелодий и устных историй."
+          },
+          {
+            "id": "D",
+            "name": "Фотогалерея",
+            "tags": [
+              "history"
+            ],
+            "opening": 660,
+            "closing": 780,
+            "duration": 20,
+            "available": true,
+            "description": "История края в фотографиях и визуальных материалах."
+          }
+        ],
+        "transitions": {
+          "S": {
+            "A": 10,
+            "B": 10,
+            "C": 10,
+            "D": 10
+          },
+          "A": {
+            "B": 5,
+            "C": 5,
+            "D": 5
+          },
+          "B": {
+            "A": 10,
+            "C": 5,
+            "D": 5
+          },
+          "C": {
+            "A": 5,
+            "B": 15,
+            "D": 5
+          },
+          "D": {
+            "A": 5,
+            "B": 5,
+            "C": 5
+          }
+        },
+        "start": 600,
+        "budget": 95,
+        "interest": "music",
+        "ticket": {
+          "place_id": "B",
+          "start": 640,
+          "end": 660
+        },
+        "history": [],
+        "ticket_waived": false
+      },
+      "result": {
+        "status": "ok",
+        "message": "Оптимальный маршрут рассчитан.",
+        "stops": [
+          {
+            "place_id": "C",
+            "travel": 10,
+            "arrival": 610,
+            "wait": 0,
+            "start": 610,
+            "end": 625,
+            "kind": "visit",
+            "actual_end": null
+          },
+          {
+            "place_id": "B",
+            "travel": 15,
+            "arrival": 640,
+            "wait": 0,
+            "start": 640,
+            "end": 660,
+            "kind": "ticket",
+            "actual_end": null
+          },
+          {
+            "place_id": "A",
+            "travel": 10,
+            "arrival": 670,
+            "wait": 0,
+            "start": 670,
+            "end": 695,
+            "kind": "visit",
+            "actual_end": null
+          }
+        ],
+        "history": [],
+        "route_ids": [
+          "C",
+          "B",
+          "A"
+        ],
+        "deadline": 695,
+        "finish": 695,
+        "total_minutes": 95,
+        "remaining_minutes": 0,
+        "additional_visits": 2,
+        "waiting_minutes": 0,
+        "travel_minutes": 35,
+        "ticket_reachable": true,
+        "ticket_reason": null,
+        "earliest_ticket_arrival": 610,
+        "delay_minutes": 0,
+        "extra_budget_needed": null,
+        "extended_route": null,
+        "excluded": [
+          {
+            "place_id": "D",
+            "reason": "Не соответствует выбранному интересу."
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "late_ticket",
+      "input": {
+        "places": [
+          {
+            "id": "A",
+            "name": "Зал домбры",
+            "tags": [
+              "music"
+            ],
+            "opening": 630,
+            "closing": 720,
+            "duration": 25,
+            "available": true,
+            "description": "Звучание домбры и история казахской музыкальной традиции."
+          },
+          {
+            "id": "B",
+            "name": "Мастерская орнамента",
+            "tags": [
+              "craft"
+            ],
+            "opening": 600,
+            "closing": 660,
+            "duration": 20,
+            "available": true,
+            "description": "Традиционные узоры и ремесленные техники Казахстана."
+          },
+          {
+            "id": "C",
+            "name": "Аудиоархив",
+            "tags": [
+              "music"
+            ],
+            "opening": 600,
+            "closing": 645,
+            "duration": 15,
+            "available": true,
+            "description": "Записи народных мелодий и устных историй."
+          },
+          {
+            "id": "D",
+            "name": "Фотогалерея",
+            "tags": [
+              "history"
+            ],
+            "opening": 660,
+            "closing": 780,
+            "duration": 20,
+            "available": true,
+            "description": "История края в фотографиях и визуальных материалах."
+          }
+        ],
+        "transitions": {
+          "S": {
+            "A": 10,
+            "B": 10,
+            "C": 10,
+            "D": 10
+          },
+          "A": {
+            "B": 5,
+            "C": 5,
+            "D": 5
+          },
+          "B": {
+            "A": 10,
+            "C": 5,
+            "D": 5
+          },
+          "C": {
+            "A": 5,
+            "B": 15,
+            "D": 5
+          },
+          "D": {
+            "A": 5,
+            "B": 5,
+            "C": 5
+          }
+        },
+        "start": 600,
+        "budget": 95,
+        "interest": "music",
+        "ticket": {
+          "place_id": "B",
+          "start": 640,
+          "end": 660
+        },
+        "history": [],
+        "ticket_waived": false
+      },
+      "late": {
+        "plan": {
+          "places": [
+            {
+              "id": "A",
+              "name": "Зал домбры",
+              "tags": [
+                "music"
+              ],
+              "opening": 630,
+              "closing": 720,
+              "duration": 25,
+              "available": true,
+              "description": "Звучание домбры и история казахской музыкальной традиции."
+            },
+            {
+              "id": "B",
+              "name": "Мастерская орнамента",
+              "tags": [
+                "craft"
+              ],
+              "opening": 600,
+              "closing": 660,
+              "duration": 20,
+              "available": true,
+              "description": "Традиционные узоры и ремесленные техники Казахстана."
+            },
+            {
+              "id": "C",
+              "name": "Аудиоархив",
+              "tags": [
+                "music"
+              ],
+              "opening": 600,
+              "closing": 645,
+              "duration": 15,
+              "available": true,
+              "description": "Записи народных мелодий и устных историй."
+            },
+            {
+              "id": "D",
+              "name": "Фотогалерея",
+              "tags": [
+                "history"
+              ],
+              "opening": 660,
+              "closing": 780,
+              "duration": 20,
+              "available": true,
+              "description": "История края в фотографиях и визуальных материалах."
+            }
+          ],
+          "transitions": {
+            "S": {
+              "A": 10,
+              "B": 10,
+              "C": 10,
+              "D": 10
+            },
+            "A": {
+              "B": 5,
+              "C": 5,
+              "D": 5
+            },
+            "B": {
+              "A": 10,
+              "C": 5,
+              "D": 5
+            },
+            "C": {
+              "A": 5,
+              "B": 15,
+              "D": 5
+            },
+            "D": {
+              "A": 5,
+              "B": 5,
+              "C": 5
+            }
+          },
+          "start": 600,
+          "budget": 95,
+          "interest": "music",
+          "ticket": {
+            "place_id": "B",
+            "start": 640,
+            "end": 660
+          },
+          "history": [
+            {
+              "place_id": "C",
+              "travel": 10,
+              "arrival": 610,
+              "wait": 0,
+              "start": 610,
+              "end": 625,
+              "kind": "visit",
+              "actual_end": 626
+            }
+          ],
+          "ticket_waived": false
+        },
+        "result": {
+          "status": "ticket_unreachable",
+          "message": "Обязательный сеанс недостижим. Продолжение без билета требует согласия.",
+          "stops": [],
+          "history": [
+            {
+              "place_id": "C",
+              "travel": 10,
+              "arrival": 610,
+              "wait": 0,
+              "start": 610,
+              "end": 625,
+              "kind": "visit",
+              "actual_end": 626
+            }
+          ],
+          "route_ids": [],
+          "deadline": 695,
+          "finish": 626,
+          "total_minutes": 26,
+          "remaining_minutes": 69,
+          "additional_visits": 1,
+          "waiting_minutes": 0,
+          "travel_minutes": 10,
+          "ticket_reachable": false,
+          "ticket_reason": "Самое раннее прибытие 10:41; опоздание 1 мин.",
+          "earliest_ticket_arrival": 641,
+          "delay_minutes": 1,
+          "extra_budget_needed": null,
+          "extended_route": null,
+          "excluded": [
+            {
+              "place_id": "A",
+              "reason": "Не входит в оптимальный порядок с учётом обязательного сеанса и временных ограничений."
+            },
+            {
+              "place_id": "B",
+              "reason": "Обязательный сеанс недостижим при текущих условиях."
+            },
+            {
+              "place_id": "D",
+              "reason": "Не соответствует выбранному интересу."
+            }
+          ]
+        }
+      },
+      "after_consent": {
+        "plan": {
+          "places": [
+            {
+              "id": "A",
+              "name": "Зал домбры",
+              "tags": [
+                "music"
+              ],
+              "opening": 630,
+              "closing": 720,
+              "duration": 25,
+              "available": true,
+              "description": "Звучание домбры и история казахской музыкальной традиции."
+            },
+            {
+              "id": "B",
+              "name": "Мастерская орнамента",
+              "tags": [
+                "craft"
+              ],
+              "opening": 600,
+              "closing": 660,
+              "duration": 20,
+              "available": true,
+              "description": "Традиционные узоры и ремесленные техники Казахстана."
+            },
+            {
+              "id": "C",
+              "name": "Аудиоархив",
+              "tags": [
+                "music"
+              ],
+              "opening": 600,
+              "closing": 645,
+              "duration": 15,
+              "available": true,
+              "description": "Записи народных мелодий и устных историй."
+            },
+            {
+              "id": "D",
+              "name": "Фотогалерея",
+              "tags": [
+                "history"
+              ],
+              "opening": 660,
+              "closing": 780,
+              "duration": 20,
+              "available": true,
+              "description": "История края в фотографиях и визуальных материалах."
+            }
+          ],
+          "transitions": {
+            "S": {
+              "A": 10,
+              "B": 10,
+              "C": 10,
+              "D": 10
+            },
+            "A": {
+              "B": 5,
+              "C": 5,
+              "D": 5
+            },
+            "B": {
+              "A": 10,
+              "C": 5,
+              "D": 5
+            },
+            "C": {
+              "A": 5,
+              "B": 15,
+              "D": 5
+            },
+            "D": {
+              "A": 5,
+              "B": 5,
+              "C": 5
+            }
+          },
+          "start": 600,
+          "budget": 95,
+          "interest": "music",
+          "ticket": {
+            "place_id": "B",
+            "start": 640,
+            "end": 660
+          },
+          "history": [
+            {
+              "place_id": "C",
+              "travel": 10,
+              "arrival": 610,
+              "wait": 0,
+              "start": 610,
+              "end": 625,
+              "kind": "visit",
+              "actual_end": 626
+            }
+          ],
+          "ticket_waived": true
+        },
+        "result": {
+          "status": "ok",
+          "message": "Оптимальный маршрут рассчитан.",
+          "stops": [
+            {
+              "place_id": "A",
+              "travel": 5,
+              "arrival": 631,
+              "wait": 0,
+              "start": 631,
+              "end": 656,
+              "kind": "visit",
+              "actual_end": null
+            }
+          ],
+          "history": [
+            {
+              "place_id": "C",
+              "travel": 10,
+              "arrival": 610,
+              "wait": 0,
+              "start": 610,
+              "end": 625,
+              "kind": "visit",
+              "actual_end": 626
+            }
+          ],
+          "route_ids": [
+            "A"
+          ],
+          "deadline": 695,
+          "finish": 656,
+          "total_minutes": 56,
+          "remaining_minutes": 39,
+          "additional_visits": 2,
+          "waiting_minutes": 0,
+          "travel_minutes": 15,
+          "ticket_reachable": null,
+          "ticket_reason": null,
+          "earliest_ticket_arrival": null,
+          "delay_minutes": null,
+          "extra_budget_needed": null,
+          "extended_route": null,
+          "excluded": [
+            {
+              "place_id": "B",
+              "reason": "Билет отменён по согласию гостя."
+            },
+            {
+              "place_id": "D",
+              "reason": "Не соответствует выбранному интересу."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,62 +1,44 @@
-"""Точка входа: python -m uvicorn backend.app.main:app --reload --port 8000 (из корня репозитория)."""
-
-from __future__ import annotations
-
-from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-
-from .api.router import api_router
-from .config import settings
-from .core.exceptions import AppError
-from .schemas.errors import ErrorBody, ErrorResponse, FieldError
-
-
-def _error(status_code: int, body: ErrorBody) -> JSONResponse:
-    return JSONResponse(status_code=status_code, content=ErrorResponse(error=body).model_dump())
-
-
-def _field_path(loc: tuple) -> str:
-    parts = [str(p) for p in loc if p not in ("body", "query", "path")]
-    return ".".join(parts) or "body"
-
-
-def create_app() -> FastAPI:
-    app = FastAPI(
-        title=settings.app_name,
-        version=settings.version,
-        description="JIBEK Joly — планирование культурных маршрутов с учётом расписания.",
-        docs_url="/docs",
-        openapi_url=f"{settings.api_prefix}/openapi.json",
-    )
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
-    @app.exception_handler(RequestValidationError)
-    async def _validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
-        fields = [
-            FieldError(field=_field_path(tuple(e.get("loc", ()))), message=str(e.get("msg", "")))
-            for e in exc.errors()
-        ]
-        return _error(422, ErrorBody(code="VALIDATION_ERROR", message="Некорректные входные данные", fields=fields))
-
-    @app.exception_handler(AppError)
-    async def _app_error_handler(_: Request, exc: AppError) -> JSONResponse:
-        fields = [FieldError(field=exc.field, message=exc.message)] if exc.field else []
-        return _error(exc.status_code, ErrorBody(code=exc.code, message=exc.message, fields=fields, details=exc.details))
-
-    @app.exception_handler(NotImplementedError)
-    async def _not_implemented_handler(_: Request, exc: NotImplementedError) -> JSONResponse:
-        return _error(501, ErrorBody(code="NOT_IMPLEMENTED", message=str(exc) or "Ещё не реализовано"))
-
-    app.include_router(api_router, prefix=settings.api_prefix)
-    return app
-
-
-app = create_app()
+import json
+from pathlib import Path
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from .models import PlanRequest, CompleteRequest, Stop
+from .optimizer import plan
+ROOT=Path(__file__).resolve().parents[2]
+app=FastAPI(title='JIBEK Joly',version='1.0.0')
+@app.get('/api/health')
+def health(): return {'status':'ok'}
+@app.get('/api/scenarios/{name}')
+def scenario(name:str):
+    if name not in ('basic','ticket'): raise HTTPException(404,'Неизвестный сценарий')
+    return json.loads((ROOT/'backend/data'/f'{name}.json').read_text(encoding='utf-8'))
+@app.post('/api/routes/plan')
+def route(q:PlanRequest): return plan(q)
+@app.post('/api/routes/replan')
+def replan(q:PlanRequest): return plan(q)
+@app.post('/api/routes/complete-visit')
+def complete(body:CompleteRequest):
+    q=body.plan; result=plan(q)
+    if not result['stops'] or result['stops'][0]['place_id']!=body.place_id: raise HTTPException(409,'Можно завершить только первый незавершённый визит')
+    s=Stop.model_validate(result['stops'][0])
+    if body.actual_end<s.start or (s.kind=='ticket' and body.actual_end<s.end): raise HTTPException(422,'Фактический выход раньше допустимого времени')
+    updated=q.model_copy(update={'history':q.history+[s.model_copy(update={'actual_end':body.actual_end})]})
+    return {'plan':updated.model_dump(),'result':plan(updated)}
+@app.post('/api/routes/without-ticket')
+def waive(q:PlanRequest):
+    if not q.ticket or plan(q)['status']!='ticket_unreachable': raise HTTPException(409,'Отмена доступна только для недостижимого сеанса')
+    updated=q.model_copy(update={'ticket_waived':True})
+    return {'plan':updated.model_dump(),'result':plan(updated)}
+@app.get('/api/experiments/results')
+def results():
+    path=ROOT/'backend/experiments/results/report.json'
+    if not path.exists(): raise HTTPException(404,'Запустите эксперимент')
+    return json.loads(path.read_text(encoding='utf-8'))
+@app.get('/api/experiments/scenario')
+def experiment_scenario(id:str):
+    path=ROOT/'backend/experiments/results/inputs.json'
+    if not path.exists(): raise HTTPException(404,'Запустите эксперимент')
+    for row in json.loads(path.read_text(encoding='utf-8')):
+        if row['scenario']==id: return row['input']
+    raise HTTPException(404,'Неизвестный экспериментальный сценарий')
+app.mount('/', StaticFiles(directory=ROOT/'frontend',html=True),name='frontend')

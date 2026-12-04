@@ -1,20 +1,5 @@
-# Необязательно: локальный запуск без внешних сервисов. Основной способ — README.md.
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+  jibek:
+    build: .
     ports:
-      - "8000:8000"
-    environment:
-      JIBEK_CORS_ORIGINS: http://localhost:5173
-
-  frontend:
-    build:
-      context: ./frontend
-    ports:
-      - "5173:5173"
-    environment:
-      VITE_PROXY_TARGET: http://backend:8000
-    depends_on:
-      - backend
+      - '8000:8000'

@@ -1,1 +1,0 @@
-"""JIBEK Joly — FastAPI backend."""

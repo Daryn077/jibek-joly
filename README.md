@@ -1,90 +1,83 @@
-# JIBEK Joly
+# JIBEK Joly — Cultural Route Planner
 
-**Jasandy Intellektpen Bağyttardy Esepteu jäne Kesteleu Joly** —
-«Жасанды интеллектпен бағыттарды есептеу және кестелеу жолы».
+IT FEST 2026 / Co-Pilot / Culture & TravelTech. Кейс «Культурный маршрут с учётом расписания».
 
-> Ұлы Жібек жолы — жаңа цифрлық бағыт
+Рабочий прототип планирует прогулку по учебному кварталу Казахстана с временными окнами, направленными переходами и обязательным сеансом. Данные условные, не расписания реальных музеев. Backend — FastAPI/Pydantic, frontend — HTML/CSS/ES modules (без npm, CDN и платных сервисов). Состояние прогулки хранится в LocalStorage браузера; вычисления выполняет Python. Поддерживается одна прогулка в пределах суток, от 1 до 8 площадок.
 
-Сервис планирования культурных маршрутов с учётом часов работы, переходов, бюджета времени и
-обязательного мероприятия по билету. IT FEST ASTANA 2026 — Co-Pilot, студенческая лига,
-Culture & TravelTech, кейс «Культурный маршрут с учетом расписания».
+## Быстрый запуск Windows (PowerShell)
 
-> Статус: **этап инициализации**. Работают health check, выдача данных организаторов и валидация входа.
-> Алгоритмы A/B/C, режим прогулки и эксперимент — заготовки (HTTP 501 / `NotImplementedError`).
+Распакуйте ZIP, откройте папку `JIBEK-Joly` в VS Code, откройте терминал и выполните:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Откройте http://127.0.0.1:8000. Swagger: http://127.0.0.1:8000/docs. Python 3.12–3.13 рекомендуется; проверено на 3.13.5. Если порт занят, укажите `--port 8001`. Установка пакетов требует интернета или предварительно скачанных wheels; после установки приложение работает локально без внешних API.
+
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Docker (альтернативный запуск, конфигурация приложена, Docker в среде проверки не установлен): `docker compose up --build`.
+
+## Демонстрация для жюри
+
+1. Базовый сценарий, 10:00, музыка, 60 мин → C → A, выход 10:55, запас 5 мин.
+2. Бюджет 40 мин → только C, выход 10:25. Старт 10:35 и 60 мин → только A, выход 11:10.
+3. Сброс, 60 мин: завершить C в 10:29 → A до 10:59. Независимый повтор, выход C в 10:31 → новых визитов нет, история C сохранена.
+4. «С билетом», 90 мин → C → B; не хватает 5 мин до более полного маршрута. 95 мин → C → B → A, выход 11:35.
+5. При 95 мин завершить C в 10:26 → опоздание на B на 1 мин. Нажать «Согласен продолжить без билета» → A до 10:56. До согласия продолжение заблокировано.
+6. Сбросить сценарий с билетом, 95 мин, открыть «Направленные переходы», изменить C→B с 15 на 16, пересчитать. Сеанс достижим по другому маршруту, исходный порядок больше невозможен.
+7. На вкладке «Эксперимент» открыть любую строку кнопкой «Открыть». Изменить время перехода или сеанса и пересчитать. Скачайте CSV результатов исходного эксперимента.
+8. Базовый сценарий: старт 10:20, 60 мин → C заканчивается ровно при закрытии 10:45. Старт 10:21 → C исключается.
+
+Редактирование расписания, доступности, длительности и переходов находится в раскрывающихся панелях. После начала прогулки её исходное время и дедлайн фиксируются; история сохраняется при обновлении страницы. Для независимого прогона используйте «Сбросить прогулку». Неверные параметры не заменяют последний корректный результат.
+
+## Проверки и воспроизведение эксперимента
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m backend.experiments.make_datasets
+.\.venv\Scripts\python.exe -m backend.experiments.run
+```
+
+В Linux/macOS замените `.\.venv\Scripts\python.exe` на `.venv/bin/python`. Команда `run` обновляет входы, независимые эталоны, CSV и JSON отчёты. Время выполнения зависит от компьютера.
+
+Для проверки интерфейса в реальном Chromium установите браузер Playwright: `python -m playwright install chromium`, затем `python -m backend.tests.browser_smoke`. При необходимости задайте `CHROMIUM_PATH` для установленного браузера. В изолированной среде разработки тест выполнен с `--bridge`: браузерный DOM/JS и реальный ASGI API, но тестовый транспорт и имитация LocalStorage; прямое открытие HTTP блокировалось политикой браузера. На своём компьютере запустите обычный режим.
 
 ## Структура
 
-```
-algorithms/   движок маршрутов (участник №3) — без FastAPI/HTTP
-backend/      FastAPI (участник №1)
-frontend/     React + TypeScript + Vite + Tailwind (участник №2)
-data/         исходные данные организаторов (JSON)
-experiments/  сравнительный эксперимент A/B/C (участник №3)
-tests/        unit (алгоритмы, данные) и integration (API)
-docs/         контекст, требования, архитектура, API-контракт, планы
-```
-
-## Требования
-
-* Python **3.12+** (проверено на 3.13.1), Node.js **18+**, npm, Git.
-
-## Запуск на Windows (PowerShell, из корня репозитория)
-
-### Backend
-
-```powershell
-python -m venv .venv          # любой Python 3.12+ (проверено на 3.13)
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-python -m uvicorn backend.app.main:app --reload --port 8000
+```text
+backend/app/models.py        Pydantic-схемы и валидация
+backend/app/optimizer.py     точный DFS, объяснения и расчёт
+backend/app/main.py          API, завершение визитов, отмена билета
+backend/data/                исходные сценарии организаторов
+backend/experiments/         A/B, независимый перебор, генератор карт
+backend/experiments/results/ входы, эталоны, CSV и JSON результатов
+backend/tests/               pytest и браузерный smoke-тест
+frontend/                    веб-интерфейс, CSS, JavaScript
+ docs/                       описание, отчёт, скриншоты
 ```
 
-Если PowerShell запрещает активацию: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-(или используйте CMD: `.venv\Scripts\activate.bat`).
+## API
 
-* Health check: http://127.0.0.1:8000/api/v1/health
-* Swagger: http://127.0.0.1:8000/docs
+- GET `/api/health`, `/api/scenarios/basic`, `/api/scenarios/ticket`
+- POST `/api/routes/plan`, `/api/routes/replan` — полный JSON запроса (`PlanRequest`)
+- POST `/api/routes/complete-visit` — `{plan, place_id, actual_end}`
+- POST `/api/routes/without-ticket` — явно подтверждённое продолжение
+- GET `/api/experiments/results`, `/api/experiments/scenario?id=map_03/original`
 
-### Frontend (второй терминал)
+Время передаётся целым количеством минут с начала суток: 10:00 = 600. Обычные визиты целиком внутри часов работы и дедлайна. Сеанс имеет фиксированные начало и конец, заменяет обычный визит в соответствующую площадку. Порядок оптимизации: максимум дополнительных визитов, минимум времени окончания, лексикографический порядок ID. Переходы направленные и положительные.
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+## Источники и ограничения
 
-Откройте http://localhost:5173 — в шапке индикатор «API v0.1.0» показывает связь с backend
-(запросы `/api` проксируются Vite на порт 8000).
+Исходные A–D и контрольные сценарии: CoPilot-Student-Final-Balanced-2026 (1).docx, стр. 19–22. Четыре дополнительные карты — синтетические данные проекта. Описания площадок и схема — авторские учебные иллюстрации. Не используется ML/LLM во время расчёта. Нет регистрации, серверной БД и внешних карт; LocalStorage не является защищённым серверным хранилищем. Прототип предназначен для локальной демонстрации и учебных данных, не для публичной многопользовательской эксплуатации.
 
-### Docker (необязательно)
-
-```powershell
-docker compose up --build
-```
-
-## Проверки
-
-```powershell
-python -m pytest                 # все тесты
-python -m pytest tests/unit      # только алгоритмы/данные (нужны pydantic и pytest)
-cd frontend; npm run build       # проверка типов + сборка
-python -m experiments.run        # эксперимент (пока сообщает «не реализовано», код 2)
-```
-
-Контрольные сценарии 1–8 уже записаны как тесты с ожидаемыми значениями из условия кейса и помечены
-`xfail(strict=True)`. Когда алгоритм заработает, pytest сообщит `XPASS(strict)` — тогда маркер нужно снять.
-
-## Документация
-
-* [docs/API_CONTRACT.md](docs/API_CONTRACT.md) — модели, семантика полей, эндпоинты, ошибки
-* [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — архитектура и принятые решения
-* [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — требования ↔ тесты
-* [docs/TEAM_ROLES.md](docs/TEAM_ROLES.md), [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)
-* [docs/SOURCES.md](docs/SOURCES.md) — источники, библиотеки, ИИ
-
-## Git
-
-Ветки: `main` (конкурсная), `develop` (интеграция), `backend`, `frontend`, `algorithms`.
-Коммиты — от имени автора, в стиле `feat(algorithms): ...`. Не коммитить `.env`, `node_modules`, `.venv`.
-
-Данные условные, карта схематическая и не отражает реальную географию.
+Перед сдачей команда должна создать собственный GitHub-репозиторий, проверить запуск на своих компьютерах, зафиксировать SHA/тег, заполнить фактический журнал ИИ, распределение вкладов и подготовить PDF/видео. ZIP не является уже отправленным чекпоинтом.
