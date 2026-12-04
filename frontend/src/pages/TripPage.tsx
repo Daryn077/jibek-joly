@@ -1,56 +1,39 @@
-import { realCityGateway } from "../services/cityApi";
-import type { Point } from "../types/city";
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Check, Clock3, RefreshCw } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { DistrictMap } from "../components/DistrictMap";
 import { RouteDetails } from "../components/RouteDetails";
 import { TicketDecision } from "../components/TicketDecision";
 import { Empty, ErrorNotice, Heading, Loading } from "../components/Shared";
-import { api, cityApi, ApiError } from "../services/api";
+import { api, ApiError } from "../services/api";
 import { errorMessage, timeIsValid, timeMinutes, tripKey } from "../state";
 import type { TripState } from "../types/api";
 
-import { cityTripKey, readCityTrip } from "../city/model";
-
-const CityMap = lazy(() => import("../city/CityMap"));
-export default function TripPage({ city = false }: { city?: boolean }) {
+export default function TripPage() {
   const { id } = useParams();
-  const tripId = id ?? localStorage.getItem(city ? cityTripKey : tripKey);
+  const tripId = id ?? localStorage.getItem(tripKey);
   return <div className="shell section">
-    <Heading category={city ? "Путешествие по городу" : "Культурный квартал"} title="Моя прогулка">Следите за расписанием и отмечайте фактическое время выхода.</Heading>
-    {tripId ? <ActiveTrip key={tripId} id={tripId} city={city}/> : <Empty>Активной прогулки пока нет. <Link className="text-link" to={city ? "/city" : "/planner"}>Постройте маршрут</Link> и начните прогулку.</Empty>}
+    <Heading category="Культурный квартал" title="Моя прогулка">Следите за расписанием и отмечайте фактическое время выхода.</Heading>
+    {tripId ? <ActiveTrip key={tripId} id={tripId}/> : <Empty>Активной прогулки пока нет. <Link className="text-link" to="/planner">Постройте маршрут</Link> и начните прогулку.</Empty>}
   </div>;
 }
 
-function ActiveTrip({ id, city }: { id: string; city: boolean }) {
-  const client = city ? cityApi : api;
+function ActiveTrip({ id }: { id: string }) {
+
   const [trip, setTrip] = useState<TripState>();
-  const [tripMap, setTripMap] = useState<{ trip: TripState; geometry: Point[] | null }>();
   const [error, setError] = useState("");
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    client.getTrip(id).then(item => { if (current) setTrip(item); }).catch(err => {
+    api.getTrip(id).then(item => { if (current) setTrip(item); }).catch(err => {
       if (!current) return;
       setError(errorMessage(err));
       setMissing(err instanceof ApiError && err.status === 404);
     });
     return () => { current = false; };
-  }, [client, id, attempt]);
-
-  useEffect(() => {
-    if (!city || !trip || !trip.current_route.route.length) return;
-    let active = true;
-    realCityGateway.tripGeometry(id).then(response => {
-      if (active) setTripMap({ trip, geometry: response.geometry });
-    }).catch(() => {
-      if (active) setTripMap({ trip, geometry: null });
-    });
-    return () => { active = false; };
-  }, [city, id, trip]);
+  }, [id, attempt]);
 
   async function change(action: () => Promise<TripState>) {
     if (busy) return;
@@ -62,12 +45,11 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
   }
 
   if (!trip) {
-    if (missing) return <><ErrorNotice>{error}</ErrorNotice><Empty><Link className="text-link" to={city ? "/city" : "/planner"}>Начните новую прогулку.</Link></Empty></>;
+    if (missing) return <><ErrorNotice>{error}</ErrorNotice><Empty><Link className="text-link" to="/planner">Начните новую прогулку.</Link></Empty></>;
     if (error) return <><ErrorNotice>{error}</ErrorNotice><button className="button secondary" onClick={() => { setError(""); setAttempt(n => n + 1); }}>Повторить загрузку</button></>;
     return <Loading>Открываем прогулку…</Loading>;
   }
   const next = trip.current_route.route[0];
-  const geo = city ? readCityTrip(id, trip.initial_request) : undefined;
   const awaiting = trip.trip_status === "awaiting_ticket_decision";
   const start = { id: trip.initial_request.start_place_id, x: 80, y: 220, name: "Стартовая точка" };
   const currentName = trip.initial_request.places.find(p => p.id === trip.current_place_id)?.name ?? start.name;
@@ -81,10 +63,10 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
         {trip.ticket_status === "attended" && <p className="notice">Обязательный сеанс посещён.</p>}
         {next && trip.trip_status === "active" && <VisitForm key={next.place_id + next.visit_end} name={next.place_name}
           defaultTime={next.visit_end} minTime={next.is_ticket ? next.visit_end : next.visit_start} disabled={busy}
-          onComplete={time => void change(() => client.completeVisit(id, next.place_id, time))}/>}
-        {awaiting && <TicketDecision key={trip.current_time + trip.current_route.lateness_minutes} result={trip.current_route} busy={busy} onConfirm={() => void change(() => client.skipTicket(id))}/>}
-        {trip.trip_status !== "finished" && <AvailabilityForm trip={trip} disabled={busy} onChange={(placeId, available) => void change(() => client.replan(id, { places: trip.initial_request.places.map(p => p.id === placeId ? { ...p, available } : p) }))}/>}
-        {trip.trip_status !== "finished" && <button className="button secondary" disabled={busy} onClick={() => void change(() => client.replan(id))}><RefreshCw size={16}/> Пересчитать</button>}
+          onComplete={time => void change(() => api.completeVisit(id, next.place_id, time))}/>}
+        {awaiting && <TicketDecision key={trip.current_time + trip.current_route.lateness_minutes} result={trip.current_route} busy={busy} onConfirm={() => void change(() => api.skipTicket(id))}/>}
+        {trip.trip_status !== "finished" && <AvailabilityForm trip={trip} disabled={busy} onChange={(placeId, available) => void change(() => api.replan(id, { places: trip.initial_request.places.map(p => p.id === placeId ? { ...p, available } : p) }))}/>}
+        {trip.trip_status !== "finished" && <button className="button secondary" disabled={busy} onClick={() => void change(() => api.replan(id))}><RefreshCw size={16}/> Пересчитать</button>}
         {busy && <Loading>Обновляем маршрут…</Loading>}{error && <ErrorNotice>{error}</ErrorNotice>}
       </section>
       <section className="card settings"><h2>История посещений</h2>
@@ -93,7 +75,7 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
             <h3>{visit.place_name}</h3><p>{visit.visit_start}–{visit.actual_end_time}{visit.is_ticket && " · Сеанс"}</p></div></li>)}</ol>}
       </section>
     </div>
-    <div className="stack">{geo && !geo.start && <p className="notice">Начальная точка этой прогулки недоступна в данном браузере. История и оставшиеся площадки загружены.</p>}{geo ? <Suspense fallback={<Loading/>}><CityMap geometry={tripMap?.trip === trip ? tripMap.geometry : undefined} showLocation unavailableIds={trip.initial_request.places.filter(p => !p.available).map(p => p.id)} city={geo.city} start={geo.start} venues={geo.venues} result={trip.current_route} ticket={trip.initial_request.ticket} currentId={trip.current_place_id} visited={trip.visited_place_ids}/></Suspense> : <DistrictMap start={start} request={trip.initial_request} result={trip.current_route} current={trip.current_place_id} visited={trip.visited_place_ids} visits={trip.completed_visits}/>}<RouteDetails result={trip.current_route} request={trip.initial_request}/></div>
+    <div className="stack"><DistrictMap start={start} request={trip.initial_request} result={trip.current_route} current={trip.current_place_id} visited={trip.visited_place_ids} visits={trip.completed_visits}/><RouteDetails result={trip.current_route} request={trip.initial_request}/></div>
   </div>;
 }
 
@@ -104,7 +86,7 @@ function VisitForm({ name, defaultTime, minTime, disabled, onComplete }: {
   const [error, setError] = useState("");
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!timeIsValid(time) || time < minTime) { setError("Укажите время выхода не раньше " + minTime + "."); return; }
+    if (!timeIsValid(time) || time < minTime) { setError("Поле «Фактическое время выхода» должно содержать время не раньше " + minTime + "."); return; }
     setError("");
     onComplete(time);
   }

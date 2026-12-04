@@ -34,6 +34,11 @@ for (const [name, request, ids, finish, deficit] of routeCases) {
     assert.equal(result.status, "ok");
     assert.deepEqual(result.route_ids, ids);
     assert.equal(result.finish_time, finish);
+    if (name === "10:00, музыка, 60 мин") {
+      assert.deepEqual(result.route.map(stop => [stop.visit_start, stop.visit_end]), [["10:10", "10:25"], ["10:30", "10:55"]]);
+      assert.equal(result.remaining_minutes, 5);
+    }
+    if (name === "старт 10:35, бюджет 60 мин") assert.equal(result.route[0].visit_start, "10:45");
     if (deficit !== undefined) assert.equal(result.full_route_deficit_minutes, deficit);
     if (ids.includes("B")) {
       const session = result.route.find(stop => stop.is_ticket);
@@ -61,6 +66,8 @@ test("выход в 10:29 — A до 10:59 с исходным дедлайно�
   const trip = await completeArchive(standard, "10:29");
   assert.deepEqual(trip.current_route.route_ids, ["A"]);
   assert.equal(trip.current_route.finish_time, "10:59");
+  assert.equal(trip.current_route.route[0].visit_start, "10:34");
+  assert.equal(trip.current_route.remaining_minutes, 1);
   assert.equal(trip.deadline, "11:00");
 });
 test("выход в 10:31 — пустое продолжение", async () => {
@@ -85,6 +92,7 @@ test("опоздание на одну минуту блокирует марш�
   assert.equal(continued.ticket_skip_confirmed, true);
   assert.deepEqual(continued.current_route.route_ids, ["A"]);
   assert.equal(continued.current_route.finish_time, "10:56");
+  assert.equal(continued.current_route.route[0].visit_start, "10:31");
   assert.equal(continued.deadline, "11:35");
   assert.deepEqual(continued.completed_visits, trip.completed_visits);
 });

@@ -54,3 +54,6 @@
   .district-badge-text { font-size: 18px; }
   .test-maps { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.district-name { fill:#284d3c; font-size:15px; font-weight:750; paint-order:stroke; stroke:#e8ecdc; stroke-width:4px; pointer-events:none; }
+.district-point.is-excluded:not(.is-ticket):not(.is-unavailable) .district-building { fill:#eee5d2; stroke:#9b7957; }

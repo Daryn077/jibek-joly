@@ -1,6 +1,7 @@
+import { AddTrainingPlace } from "../components/AddTrainingPlace";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Clock3, Footprints, RotateCcw, Save } from "lucide-react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Heading, Loading, ErrorNotice, venueInfo } from "../components/Shared";
 import { MapKindPicker } from "../components/MapKindPicker";
 import { useMap } from "../hooks/useMap";
@@ -25,6 +26,7 @@ export default function ExplorePage() {
 
 function Editor({ data, original, kind }: { data: MapData; original: MapData; kind: MapKind }) {
   const [draft, setDraft] = useState(data);
+  const navigate = useNavigate();
   const [filter, setFilter] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -36,12 +38,19 @@ function Editor({ data, original, kind }: { data: MapData; original: MapData; ki
     event.preventDefault();
     const invalid = draft.places.find(p => !timeIsValid(p.opening_time) || !timeIsValid(p.closing_time) || p.opening_time >= p.closing_time ||
       !Number.isInteger(p.visit_duration) || p.visit_duration < 1 || p.visit_duration > 1440);
-    if (invalid) { setError("Проверьте часы работы и длительность визита: " + invalid.name + "."); return; }
-    if (draft.transitions.some(t => !Number.isInteger(t.duration_minutes) || t.duration_minutes < 0 || t.duration_minutes > 1440)) {
-      setError("Время перехода должно быть целым числом от 0 до 1440."); return;
+    if (invalid) {
+      const field = !timeIsValid(invalid.opening_time) ? "Открытие" : !timeIsValid(invalid.closing_time) || invalid.opening_time >= invalid.closing_time ? "Закрытие" : "Визит, мин";
+      setError(invalid.name + " · поле «" + field + "». Проверьте время работы и длительность."); return;
+    }
+    const invalidEdge = draft.transitions.find(t => !Number.isInteger(t.duration_minutes) || t.duration_minutes < 0 || t.duration_minutes > 1440);
+    if (invalidEdge) {
+      setError(invalidEdge.from_id + " → " + invalidEdge.to_id + " · введите целое число от 0 до 1440 минут."); return;
     }
     saveEdits(kind, { places: draft.places, transitions: draft.transitions });
     setError("");
+    if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "recalculate") {
+      navigate("/planner?map=" + kind, { state: { calculate: true } }); return;
+    }
     setMessage("Изменения сохранены в этом браузере. Планировщик применит их к выбранному набору.");
   }
   function reset() {
@@ -51,7 +60,7 @@ function Editor({ data, original, kind }: { data: MapData; original: MapData; ki
     setMessage("Исходные условия восстановлены.");
   }
 
-  return <form onSubmit={save} noValidate>
+  return <><form onSubmit={save} noValidate>
     <div className="pills" aria-label="Фильтр по интересам">{[{ id: "", label: "Все площадки" }, ...data.interests].map(i =>
       <button key={i.id} type="button" aria-pressed={filter === i.id} className="pill" onClick={() => setFilter(i.id)}>{i.label}</button>)}</div>
     <div className="venue-grid">
@@ -81,6 +90,17 @@ function Editor({ data, original, kind }: { data: MapData; original: MapData; ki
     {error && <ErrorNotice>{error}</ErrorNotice>}{message && <p className="notice" role="status">{message}</p>}
     <div className="actions editor-actions"><button className="button primary" type="submit"><Save size={17}/> Сохранить изменения</button>
       <button className="button secondary" disabled={!readEdits(kind) && draft === original} type="button" onClick={reset}><RotateCcw size={16}/> Восстановить исходные</button>
+      <button className="button secondary" type="submit" value="recalculate">Сохранить и пересчитать</button>
       <Link className="text-link" to={"/planner?map=" + kind}>К планировщику <ArrowRight size={17}/></Link></div>
-  </form>;
+  </form><AddTrainingPlace map={draft} add={place => {
+    setDraft(current => ({ ...current, places: [...current.places, place], transitions: [...current.transitions,
+      { from_id: current.start_point.id, to_id: place.id, duration_minutes: 10 },
+      ...current.places.flatMap(p => [
+        { from_id: p.id, to_id: place.id, duration_minutes: 5 },
+        { from_id: place.id, to_id: p.id, duration_minutes: 5 },
+      ]),
+    ] }));
+    setFilter("");
+    setMessage("Площадка добавлена. Сохраните изменения, чтобы использовать её в планировщике.");
+  }}/></>;
 }

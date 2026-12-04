@@ -1,6 +1,7 @@
+import { ExperimentHighlights } from "../components/ExperimentHighlights";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { cityApi, ApiError } from "../services/api";
+import { teamApi, ApiError } from "../services/api";
 import { Empty, ErrorNotice, Heading, Loading } from "../components/Shared";
 import { errorMessage } from "../state";
 import { AlgorithmComparison, algorithmLabels, algorithmLetter } from "../components/AlgorithmComparison";
@@ -35,7 +36,7 @@ export default function AnalyticsPage() {
   const [algorithm, setAlgorithm] = useState("");
   useEffect(() => {
     let current = true;
-    cityApi.getExperimentResults().then(result => {
+    teamApi.getExperimentResults().then(result => {
       if (current) { setData(result); setLoading(false); }
     }).catch(err => {
       if (current) {
@@ -77,6 +78,7 @@ export default function AnalyticsPage() {
     {!loading && error && !missing && <ErrorNotice>{error}</ErrorNotice>}
     {!loading && error && <button className="button secondary editor-actions" onClick={() => { setLoading(true); setError(""); setMissing(false); setAttempt(n => n + 1); }}>Обновить результаты</button>}
     {!loading && data && !data.runs.length && <Empty>Файл получен. В нём пока нет прогонов.</Empty>}
+    {!loading && <ExperimentHighlights runs={data?.runs ?? []}/>}
     {data && data.runs.length > 0 && <div className="stack editor-actions">
       <div className="experiment-kpis">
         <div className="card"><strong>{allScenarios.size}</strong><span>Сценариев</span></div>

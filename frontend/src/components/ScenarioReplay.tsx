@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { RefreshCw } from "lucide-react";
-import { cityApi } from "../services/api";
+import { teamApi } from "../services/api";
 import { errorMessage, timeIsValid } from "../state";
 import type { RouteRequest, RouteResult } from "../types/api";
 import { ErrorNotice, Loading } from "./Shared";
@@ -41,7 +41,7 @@ export function ScenarioReplay({ request }: { request: RouteRequest }) {
       ticket: request.ticket ? { ...request.ticket, start_time: start, end_time: end } : null,
       transitions: request.transitions.map((value, index) => index === edge && minutes !== null ? { ...value, duration_minutes: minutes } : value),
     };
-    try { setResult(await cityApi.planRoute(updated)); }
+    try { setResult(await teamApi.planRoute(updated)); }
     catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   }

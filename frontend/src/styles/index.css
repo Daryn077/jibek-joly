@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../city/city.css";
+@import "./analytics.css";
 @import "./district.css";
 
 @theme {

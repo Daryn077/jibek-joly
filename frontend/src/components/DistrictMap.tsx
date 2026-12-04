@@ -105,12 +105,13 @@ export function DistrictMap({ start, request, result, current, visited = [], vis
         const ticket = activeTicket?.place_id === point.id;
         const done = historyIds.includes(point.id);
         const plannedStop = planned.get(point.id);
+        const excluded = !done && result?.excluded_places.some(item => item.place_id === point.id && item.reason !== "already_visited");
         const position = point.id === active;
         const selected = chosen.id === point.id;
         const classes = ["map-point", "district-point", ticket && "is-ticket", done && "is-visited", unavailable && "is-unavailable",
-          position && "is-current", plannedStop && "is-route", selected && "is-selected"].filter(Boolean).join(" ");
+          position && "is-current", excluded && "is-excluded", plannedStop && "is-route", selected && "is-selected"].filter(Boolean).join(" ");
         const status = [position && "текущая позиция", done && "посещено", unavailable && "недоступно",
-          ticket && "обязательный сеанс", plannedStop && "остановка " + (plannedStop.index + 1)].filter(Boolean).join(", ");
+          ticket && "обязательный сеанс", excluded && "исключено из маршрута", plannedStop && "остановка " + (plannedStop.index + 1)].filter(Boolean).join(", ");
         return <g className={classes} key={point.id} transform={`translate(${point.x} ${point.y})`}
           role="button" tabIndex={0} aria-label={[point.id + " · " + point.name, status].filter(Boolean).join(", ")}
           aria-pressed={selected} onClick={() => select(point.id)} onKeyDown={event => {
@@ -122,9 +123,10 @@ export function DistrictMap({ start, request, result, current, visited = [], vis
           {selected && <circle className="district-selection" r="39"/>}
           <circle className="district-dot" r="20"/>
           <text className="district-id" textAnchor="middle" dominantBaseline="central">{point.id}</text>
-          {(plannedStop || done || unavailable || ticket) && <g transform="translate(28 -24)">
+          <text className="district-name" textAnchor="middle" y="51">{point.id === start.id ? "Старт" : point.name.length > 24 ? point.name.slice(0, 22) + "…" : point.name}</text>
+          {(plannedStop || done || unavailable || ticket || excluded) && <g transform="translate(28 -24)">
             <circle className="district-badge" r="13"/>
-            <text className="district-badge-text" textAnchor="middle" dominantBaseline="central">{plannedStop ? plannedStop.index + 1 : done ? "✓" : unavailable ? "×" : "★"}</text>
+            <text className="district-badge-text" textAnchor="middle" dominantBaseline="central">{plannedStop ? plannedStop.index + 1 : done ? "✓" : unavailable ? "×" : ticket ? "★" : "−"}</text>
           </g>}
         </g>;
       })}
@@ -132,7 +134,7 @@ export function DistrictMap({ start, request, result, current, visited = [], vis
     <div className="map-bottom district-bottom">
       <ul className="district-legend" aria-label="Легенда карты">
         <li><ArrowRight size={15}/> Маршрут</li><li><CircleDot size={15}/> Позиция</li>
-        <li><Check size={15}/> Посещено</li><li><X size={15}/> Недоступно</li>
+        <li><Check size={15}/> Посещено</li><li><span aria-hidden="true">−</span> Исключено</li><li><X size={15}/> Недоступно</li>
         <li className="ticket-text"><Ticket size={15}/> Билет</li><li><span className="district-dash"/> Пройдено</li>
       </ul>
       <div className="district-picker" aria-label="Площадки на схеме">{points.map(point =>

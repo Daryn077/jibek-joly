@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Route, Settings2 } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../services/api";
 import { DistrictMap } from "../components/DistrictMap";
 import { ErrorNotice, Heading, Loading } from "../components/Shared";
@@ -16,23 +16,35 @@ export default function PlannerPage() {
   const [query, setQuery] = useSearchParams();
   const kind = query.get("map") === "ticket" ? "ticket" : "default";
   const data = useMap(kind);
+  const { state } = useLocation();
   return <div className="shell section">
     <Heading category="Культурный квартал" title="Планировщик">Соберите маршрут по площадкам A, B, C и D. Схема показывает последовательность остановок и время переходов.</Heading>
     {data.loading && <Loading>Загружаем культурный квартал…</Loading>}
     {data.error && <><ErrorNotice>{data.error}</ErrorNotice><button className="button secondary" onClick={data.retry}>Повторить загрузку</button></>}
-    {data.map && <Planner key={data.key} map={data.map} kind={kind} changeKind={value => setQuery(value === "ticket" ? { map: value } : {})}/>}
+    {data.map && <Planner key={data.key} map={data.map} calculateOnOpen={state?.calculate === true} kind={kind} changeKind={value => setQuery(value === "ticket" ? { map: value } : {})}/>}
   </div>;
 }
 
-function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; changeKind: (kind: MapKind) => void }) {
+function Planner({ map, kind, changeKind, calculateOnOpen }: { map: MapData; calculateOnOpen: boolean; kind: MapKind; changeKind: (kind: MapKind) => void }) {
   const [request, setRequest] = useState(() => toRequest(map));
   const [ticketDraft, setTicketDraft] = useState<Ticket>(() => map.ticket ?? (map.places.some(p => p.id === "B") ? demoTicket : {
     ...demoTicket, place_id: map.places[0].id,
   }));
   const [last, setLast] = useState<{ request: RouteRequest; result: RouteResult; revision: number }>();
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState<"plan" | "trip">();
+  const [busy, setBusy] = useState<"plan" | "trip" | undefined>(calculateOnOpen ? "plan" : undefined);
   const navigate = useNavigate();
+  useEffect(() => {
+    if (!calculateOnOpen) return;
+    let active = true;
+    const input = toRequest(map);
+    setRequest(input);
+    api.planRoute(input).then(result => {
+      if (active) setLast({ request: input, result, revision: 1 });
+    }).catch(err => { if (active) setError(errorMessage(err)); })
+      .finally(() => { if (active) setBusy(undefined); });
+    return () => { active = false; };
+  }, [calculateOnOpen, map]);
   const update = (part: Partial<RouteRequest>) => setRequest(current => ({ ...current, ...part }));
   const updateTicket = (part: Partial<Ticket>) => {
     const updated = { ...ticketDraft, ...part };
@@ -46,12 +58,12 @@ function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; chang
     setError("");
     if (!timeIsValid(request.start_time) || !Number.isInteger(request.budget_minutes) ||
         request.budget_minutes < 1 || timeMinutes(request.start_time) + request.budget_minutes > 1440) {
-      setError("Укажите время и целый бюджет. Маршрут должен завершиться до конца дня.");
+      setError("Поля «Время старта» и «Бюджет, мин» должны задавать прогулку в пределах дня. Бюджет — целое число минут.");
       return;
     }
     if (request.ticket && (!timeIsValid(request.ticket.start_time) || !timeIsValid(request.ticket.end_time) ||
         request.ticket.start_time >= request.ticket.end_time)) {
-      setError("Время окончания сеанса должно быть позже начала.");
+      setError("Поле «Конец сеанса» должно содержать время позже поля «Начало сеанса».");
       return;
     }
     await runPlan(request);
