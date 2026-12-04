@@ -3,7 +3,7 @@ import { useLocale } from "../i18n";
 import { fieldAttrs, type InputErrors } from "./Shared";
 
 export default function SourceData({ data, input, errors, change, reset }: {
-  data: MapData; input: RouteRequest; errors: InputErrors; change: (part: Partial<RouteRequest>) => void; reset: () => void;
+  data: { start_point: Pick<MapData["start_point"], "id"> }; input: RouteRequest; errors: InputErrors; change: (part: Partial<RouteRequest>) => void; reset: () => void;
 }) {
   const { t, name, description } = useLocale();
   const editPlace = (index: number, part: Partial<Place>) =>

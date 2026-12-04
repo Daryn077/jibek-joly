@@ -164,11 +164,12 @@ export interface ExperimentRun {
   total_visits_count: number;
   travel_minutes: number;
   waiting_minutes: number;
-  finish_time: string;
-  remaining_minutes: number;
-  lateness_minutes: number;
+  finish_time: string | null;
+  remaining_minutes: number | null;
+  lateness_minutes: number | null;
   matches_reference: boolean | null;
   runtime_ms: number;
+  earliest_ticket_arrival?: TimeHHMM | null;
 }
 
 export interface ExperimentResults {

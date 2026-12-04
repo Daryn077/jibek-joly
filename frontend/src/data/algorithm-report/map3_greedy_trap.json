@@ -1,0 +1,276 @@
+{
+  "id": "map3_greedy_trap",
+  "title": "Выбор перед сеансом / ловушка жадного",
+  "changed_transition": [
+    "B",
+    "C"
+  ],
+  "request": {
+    "places": [
+      {
+        "id": "A",
+        "name": "Мини-концерт",
+        "category": "music",
+        "tags": [
+          "music"
+        ],
+        "open_time": "10:00",
+        "close_time": "11:00",
+        "duration_minutes": 5,
+        "available": true
+      },
+      {
+        "id": "B",
+        "name": "Музей музыки",
+        "category": "music",
+        "tags": [
+          "music"
+        ],
+        "open_time": "10:00",
+        "close_time": "10:25",
+        "duration_minutes": 15,
+        "available": true
+      },
+      {
+        "id": "C",
+        "name": "Кюй",
+        "category": "music",
+        "tags": [
+          "music"
+        ],
+        "open_time": "10:00",
+        "close_time": "10:45",
+        "duration_minutes": 10,
+        "available": true
+      },
+      {
+        "id": "D",
+        "name": "Фотозал",
+        "category": "history",
+        "tags": [
+          "history"
+        ],
+        "open_time": "10:00",
+        "close_time": "12:00",
+        "duration_minutes": 10,
+        "available": true
+      },
+      {
+        "id": "E",
+        "name": "Сеанс",
+        "category": "event",
+        "tags": [
+          "event"
+        ],
+        "open_time": "10:00",
+        "close_time": "12:00",
+        "duration_minutes": 10,
+        "available": true
+      },
+      {
+        "id": "F",
+        "name": "Орнамент",
+        "category": "crafts",
+        "tags": [
+          "crafts"
+        ],
+        "open_time": "10:00",
+        "close_time": "12:00",
+        "duration_minutes": 10,
+        "available": true
+      }
+    ],
+    "transitions": [
+      {
+        "from_id": "S",
+        "to_id": "A",
+        "minutes": 2
+      },
+      {
+        "from_id": "S",
+        "to_id": "B",
+        "minutes": 5
+      },
+      {
+        "from_id": "S",
+        "to_id": "C",
+        "minutes": 10
+      },
+      {
+        "from_id": "S",
+        "to_id": "D",
+        "minutes": 9
+      },
+      {
+        "from_id": "S",
+        "to_id": "E",
+        "minutes": 11
+      },
+      {
+        "from_id": "S",
+        "to_id": "F",
+        "minutes": 8
+      },
+      {
+        "from_id": "A",
+        "to_id": "B",
+        "minutes": 20
+      },
+      {
+        "from_id": "A",
+        "to_id": "C",
+        "minutes": 30
+      },
+      {
+        "from_id": "A",
+        "to_id": "D",
+        "minutes": 12
+      },
+      {
+        "from_id": "A",
+        "to_id": "E",
+        "minutes": 5
+      },
+      {
+        "from_id": "A",
+        "to_id": "F",
+        "minutes": 11
+      },
+      {
+        "from_id": "B",
+        "to_id": "A",
+        "minutes": 20
+      },
+      {
+        "from_id": "B",
+        "to_id": "C",
+        "minutes": 2
+      },
+      {
+        "from_id": "B",
+        "to_id": "D",
+        "minutes": 10
+      },
+      {
+        "from_id": "B",
+        "to_id": "E",
+        "minutes": 5
+      },
+      {
+        "from_id": "B",
+        "to_id": "F",
+        "minutes": 9
+      },
+      {
+        "from_id": "C",
+        "to_id": "A",
+        "minutes": 2
+      },
+      {
+        "from_id": "C",
+        "to_id": "B",
+        "minutes": 9
+      },
+      {
+        "from_id": "C",
+        "to_id": "D",
+        "minutes": 8
+      },
+      {
+        "from_id": "C",
+        "to_id": "E",
+        "minutes": 3
+      },
+      {
+        "from_id": "C",
+        "to_id": "F",
+        "minutes": 12
+      },
+      {
+        "from_id": "D",
+        "to_id": "A",
+        "minutes": 10
+      },
+      {
+        "from_id": "D",
+        "to_id": "B",
+        "minutes": 12
+      },
+      {
+        "from_id": "D",
+        "to_id": "C",
+        "minutes": 9
+      },
+      {
+        "from_id": "D",
+        "to_id": "E",
+        "minutes": 8
+      },
+      {
+        "from_id": "D",
+        "to_id": "F",
+        "minutes": 10
+      },
+      {
+        "from_id": "E",
+        "to_id": "A",
+        "minutes": 8
+      },
+      {
+        "from_id": "E",
+        "to_id": "B",
+        "minutes": 10
+      },
+      {
+        "from_id": "E",
+        "to_id": "C",
+        "minutes": 12
+      },
+      {
+        "from_id": "E",
+        "to_id": "D",
+        "minutes": 9
+      },
+      {
+        "from_id": "E",
+        "to_id": "F",
+        "minutes": 8
+      },
+      {
+        "from_id": "F",
+        "to_id": "A",
+        "minutes": 11
+      },
+      {
+        "from_id": "F",
+        "to_id": "B",
+        "minutes": 8
+      },
+      {
+        "from_id": "F",
+        "to_id": "C",
+        "minutes": 10
+      },
+      {
+        "from_id": "F",
+        "to_id": "D",
+        "minutes": 12
+      },
+      {
+        "from_id": "F",
+        "to_id": "E",
+        "minutes": 9
+      }
+    ],
+    "start_time": "10:00",
+    "budget_minutes": 60,
+    "interests": [
+      "music"
+    ],
+    "ticket": {
+      "place_id": "E",
+      "start_time": "10:45",
+      "end_time": "10:55"
+    }
+  }
+}

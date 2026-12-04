@@ -9,7 +9,9 @@ export default function Layout() {
       <Link className="brand" to="/planner">JIBEK <span>Joly</span></Link>
       <nav aria-label={t("Разделы", "Бөлімдер", "Sections")}>
         <NavLink to="/planner">{t("Планировщик", "Жоспарлағыш", "Planner")}</NavLink>
-        <NavLink to="/trip">{t("Прогулка", "Серуен", "Walk")}</NavLink>
+        <NavLink to="/venues">{t("Площадки", "Орындар", "Venues")}</NavLink>
+        <NavLink to="/trip">{t("Моя прогулка", "Менің серуенім", "My walk")}</NavLink>
+        <NavLink to="/lab">{t("Лаборатория", "Зертхана", "Lab")}</NavLink>
         <NavLink to="/analytics">{t("Эксперименты", "Тәжірибелер", "Experiments")}</NavLink>
       </nav>
       <select className="language" aria-label={t("Язык", "Тіл", "Language")} value={lang}

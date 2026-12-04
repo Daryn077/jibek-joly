@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { clearDatasetDraft, fetchDataset, readDatasetDraft, saveDatasetDraft } from "../data/datasetDrafts";
 import SourceData from "../components/SourceData";
 import { RouteDetails } from "../components/RouteDetails";
 import OperationChanges from "../components/OperationChanges";
@@ -15,7 +16,8 @@ export default function PlannerPage() {
   const { lang, t, name } = useLocale();
   const [data, setData] = useState<MapData>();
   const [input, setInput] = useState<RouteRequest>();
-  const [kind, setKind] = useState<"default" | "ticket">("default");
+  const [search] = useSearchParams();
+  const [kind, setKind] = useState<"default" | "ticket">(search.get("dataset") === "ticket" ? "ticket" : "default");
   const [loadCount, setLoadCount] = useState(0);
   const [busy, setBusy] = useState<"data" | "plan" | "trip">("data");
   const [pending, setPending] = useState(true);
@@ -27,9 +29,8 @@ export default function PlannerPage() {
 
   useEffect(() => {
     let active = true;
-    const fetchData = kind === "ticket" ? api.getTicketMap : api.getDefaultMap;
-    fetchData().then(value => {
-      if (active) { setData(value); setInput(toRequest(value)); }
+    fetchDataset(kind).then(value => {
+      if (active) { setData(value); setInput({ ...toRequest(value), ...readDatasetDraft(kind) }); }
     }).catch(err => { if (active) setError(err); }).finally(() => { if (active) setPending(false); });
     return () => { active = false; };
   }, [kind, loadCount]);
@@ -37,7 +38,11 @@ export default function PlannerPage() {
   useEffect(() => setFields({}), [lang]);
 
   function patch(change: Partial<RouteRequest>) {
-    if (input) setInput({ ...input, ...change });
+    if (input) {
+      const updated = { ...input, ...change };
+      setInput(updated);
+      if (change.places || change.transitions) saveDatasetDraft(kind, { places: updated.places, transitions: updated.transitions });
+    }
     setFields({});
   }
   function patchTicket(change: Partial<Ticket>) {
@@ -122,7 +127,7 @@ export default function PlannerPage() {
         </>}
       </fieldset>
       <fieldset className="panel stack source" disabled={pending}>
-        {input && data ? <SourceData data={data} input={input} errors={fields} change={patch} reset={() => patch({ places: data.places, transitions: data.transitions })}/> :
+        {input && data ? <SourceData data={data} input={input} errors={fields} change={patch} reset={() => { patch({ places: data.places, transitions: data.transitions }); clearDatasetDraft(kind); }}/> :
           <><h2>{t("Исходные данные", "Бастапқы деректер", "Source data")}</h2>
             {!pending && <button className="secondary" type="button" onClick={reload}>{t("Повторить загрузку", "Қайта жүктеу", "Retry loading")}</button>}</>}
       </fieldset>
