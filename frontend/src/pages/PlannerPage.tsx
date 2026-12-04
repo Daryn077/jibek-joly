@@ -16,7 +16,8 @@ export default function PlannerPage() {
   const kind = query.get("map") === "ticket" ? "ticket" : "default";
   const data = useMap(kind);
   return <div className="shell section">
-    <Heading category="Ваш маршрут" title="Планировщик">Выберите время, интерес и сеанс. Маршрут учтёт часы работы площадок.</Heading>
+    <Heading category="Демонстрационный режим" title="Планировщик">Выберите время, интерес и сеанс. Маршрут учтёт часы работы площадок.</Heading>
+    <div className="mode-links"><Link to="/city">Путешествие по городу</Link><span aria-current="page">Демонстрационный режим</span></div>
     {data.loading && <Loading>Загружаем культурный квартал…</Loading>}
     {data.error && <><ErrorNotice>{data.error}</ErrorNotice><button className="button secondary" onClick={data.retry}>Повторить загрузку</button></>}
     {data.map && <Planner key={data.key} map={data.map} kind={kind} changeKind={value => setQuery(value === "ticket" ? { map: value } : {})}/>}
@@ -91,7 +92,7 @@ function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; chang
     </form>
     <div className="stack"><DistrictMap start={map.start_point} request={last?.request ?? request} result={last?.result}/>
       {last && last.request !== request && <p className="notice">На карте предыдущий расчёт. Постройте маршрут с новыми параметрами.</p>}
-      {last && <RouteDetails result={last.result}/>}
+      {last && <RouteDetails result={last.result} request={last.request}/>}
       {last?.result.status === "ok" && last.request === request &&
         <button className="button primary start-button" disabled={Boolean(busy)} onClick={() => void start()}>Начать прогулку <ArrowRight size={18}/></button>}
     </div>

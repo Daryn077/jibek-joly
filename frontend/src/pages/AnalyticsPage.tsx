@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { api, ApiError } from "../services/api";
+import { cityApi, ApiError } from "../services/api";
 import { Empty, ErrorNotice, Heading, Loading } from "../components/Shared";
 import { errorMessage } from "../state";
+import { AlgorithmComparison, algorithmLabels, algorithmLetter } from "../components/AlgorithmComparison";
+import { ScenarioReplay, scenarioRequest } from "../components/ScenarioReplay";
 import type { ExperimentResults, ExperimentRun } from "../types/api";
 
-const algorithmLabels: Record<string, string> = {
-  A: "A · Алфавитный", id_order: "A · Алфавитный",
-  B: "B · Жадный", earliest_finish: "B · Жадный",
-  C: "C · Оптимальный", global_optimization: "C · Оптимальный",
-};
-const algorithmLetter = (name: string) => algorithmLabels[name]?.[0] ?? name;
 const display = (value: unknown): string => value == null ? "—" : typeof value === "boolean" ? (value ? "Да" : "Нет")
   : typeof value === "object" ? JSON.stringify(value) : String(value);
 function chartRows(runs: ExperimentRun[]) {
@@ -36,7 +32,7 @@ export default function AnalyticsPage() {
   const [algorithm, setAlgorithm] = useState("");
   useEffect(() => {
     let current = true;
-    api.getExperimentResults().then(result => {
+    cityApi.getExperimentResults().then(result => {
       if (current) { setData(result); setLoading(false); }
     }).catch(err => {
       if (current) {
@@ -51,19 +47,29 @@ export default function AnalyticsPage() {
   const algorithms = [...new Set(data?.runs.map(run => algorithmLetter(run.algorithm)) ?? [])].sort();
   const displayed = data?.runs.filter(run => (!scenario || scenario === String(run.scenario_id)) && (!algorithm || algorithm === algorithmLetter(run.algorithm))) ?? [];
   const chart = chartRows(displayed);
+  const [runIndex, setRunIndex] = useState<number>();
+  const selectedRun = runIndex == null ? undefined : data?.runs[runIndex];
+  const replay = selectedRun ? scenarioRequest(selectedRun.input_conditions) : null;
   return <div className="shell section">
-    <Heading category="Эксперимент команды" title="Аналитика маршрутов">Протокол сравнения охватывает 12 сценариев и 36 прогонов.</Heading>
+    <Heading category="Эксперимент команды" title="Аналитика маршрутов">Четыре тестовые карты по 5–7 площадок. По три варианта условий и три алгоритма на карту — 12 сценариев и 36 прогонов.</Heading>
     <div className="algorithm-grid">{[
-      ["A", "Алфавитный", "Проверяет площадки по порядку идентификаторов."],
-      ["B", "Жадный", "Выбирает следующий визит по самому раннему окончанию."],
-      ["C", "Оптимальный", "Сравнивает маршруты по числу визитов, времени финиша и порядку идентификаторов."],
+      ["A", "Последовательный выбор", "Посещает доступные площадки в порядке их ID."],
+      ["B", "Локальная оптимизация", "Выбирает визит с самым ранним окончанием. При равенстве используется ID."],
+      ["C", "Глобальная оптимизация", "Анализирует весь маршрут с учётом расписания, бюджета и билета."],
     ].map(([id, title, text]) => <article key={id} className="card algorithm"><span className="stop">{id}</span><h2>{title}</h2><p>{text}</p></article>)}</div>
+    <details className="card settings scenario-notes"><summary>Условия эксперимента</summary><p>Карты проверяют ожидание открытия, визит до закрытия, выбор перед сеансом и недостижимый билет.</p><ol><li>Исходные условия.</li><li>Один направленный переход длиннее на 5 минут.</li><li>Начало и конец сеанса на 5 минут раньше.</li></ol><p>Перед дополнительным визитом A и B проверяют, можно ли после него успеть на сеанс напрямую.</p></details>
     {loading && <Loading>Загружаем результаты команды…</Loading>}
     {!loading && missing && <Empty>{error}</Empty>}
     {!loading && error && !missing && <ErrorNotice>{error}</ErrorNotice>}
     {!loading && error && <button className="button secondary editor-actions" onClick={() => { setLoading(true); setError(""); setMissing(false); setAttempt(n => n + 1); }}>Обновить результаты</button>}
     {!loading && data && !data.runs.length && <Empty>Файл получен. В нём пока нет прогонов.</Empty>}
-    {data && data.runs.length > 0 && <div className="stack">
+    {data && data.runs.length > 0 && <div className="stack editor-actions">
+      <div className="experiment-kpis">
+        <div className="card"><strong>{scenarios.length}</strong><span>Сценариев</span></div>
+        <div className="card"><strong>{data.runs.length}</strong><span>Прогонов команды</span></div>
+        <div className="card"><strong>{data.runs.filter(r => r.matches_reference === true).length}/{data.runs.filter(r => typeof r.matches_reference === "boolean").length || "—"}</strong><span>Совпадения с эталоном</span></div>
+        <div className="card"><strong>{display(data.runs.every(r => Number.isFinite(r.runtime_ms)) ? (data.runs.reduce((total, r) => total + r.runtime_ms, 0) / data.runs.length).toFixed(2) : null)}</strong><span>Среднее время расчёта, мс</span></div>
+      </div>
       <section className="card settings"><h2>Результаты прогонов</h2>
         <p>{scenarios.length} сценариев · {data.runs.length} прогонов · {data.source_file}</p>
         <div className="fields two analytics-filters">
@@ -72,6 +78,7 @@ export default function AnalyticsPage() {
         </div>
       </section>
       {displayed.length > 0 ? <>
+        <AlgorithmComparison runs={displayed} summary={scenario || algorithm ? {} : data.summary}/>
         <div className="algorithm-grid charts">
           <section className="card settings"><h2>Визиты</h2><ResponsiveContainer width="100%" height={240}><BarChart data={chart}>
             <CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="algorithm"/><YAxis allowDecimals={false}/><Tooltip/><Bar name="Визиты" dataKey="visits" fill="#28705a"/>
@@ -87,11 +94,13 @@ export default function AnalyticsPage() {
             <td>{run.scenario_id}</td><td>{algorithmLabels[run.algorithm] ?? run.algorithm}</td><td>{Array.isArray(run.route) ? (run.route.join(" → ") || "—") : display(run.route)}</td>
             <td>{display(run.total_visits_count)}</td><td>{display(run.additional_visits_count)}</td><td>{display(run.travel_minutes)}</td><td>{display(run.waiting_minutes)}</td>
             <td>{display(run.finish_time)}</td><td>{display(run.remaining_minutes)}</td><td>{display(run.ticket_reachable)}</td><td>{display(run.lateness_minutes)}</td>
-            <td>{display(run.matches_reference)}</td><td>{display(run.runtime_ms)}</td><td><details><summary>Открыть</summary><p>Условия — {display(run.input_conditions)}</p><p>Ожидалось — {display(run.expected_result)}</p><p>Получено — {display(run.actual_result)}</p></details></td>
+            <td>{display(run.matches_reference)}</td><td>{display(run.runtime_ms)}</td><td><a className="text-link" href="#run-details" onClick={event => { event.preventDefault(); setRunIndex(data.runs.indexOf(run)); requestAnimationFrame(() => document.getElementById("run-details")?.scrollIntoView({ block: "start", behavior: "smooth" })); }}>Открыть</a></td>
           </tr>)}</tbody>
         </table></div>
       </> : <Empty>Для выбранной пары нет прогонов.</Empty>}
-      {Object.keys(data.summary).length > 0 && <details className="card settings"><summary>Сводка сервера</summary><pre>{JSON.stringify(data.summary, null, 2)}</pre></details>}
+      {selectedRun && <section className="card settings run-detail" id="run-details"><h2>Сценарий {selectedRun.scenario_id} · {algorithmLabels[selectedRun.algorithm] ?? selectedRun.algorithm}</h2><details><summary>Входные данные</summary><pre>{JSON.stringify(selectedRun.input_conditions, null, 2)}</pre></details><details><summary>Ожидаемый результат</summary><pre>{JSON.stringify(selectedRun.expected_result, null, 2)}</pre></details><details open><summary>Фактический результат и расписание</summary><pre>{JSON.stringify(selectedRun.actual_result, null, 2)}</pre></details><p>Совпадение с эталоном — {display(selectedRun.matches_reference)}</p>{!replay && <p>Для пересчёта необходим полный RouteRequest в поле input_conditions.</p>}</section>}
+      {replay && <ScenarioReplay key={runIndex} request={replay}/>}
+      {Object.keys(data.summary).length > 0 && <details className="card settings team-metrics" open><summary>Командная сводка — достижимость и оптимальные расписания</summary><dl>{Object.entries(data.summary).map(([key, value]) => <div key={key}><dt>{algorithmLabels[key] ?? key}</dt><dd>{value && typeof value === "object" ? <pre>{JSON.stringify(value, null, 2)}</pre> : display(value)}</dd></div>)}</dl></details>}
     </div>}
   </div>;
 }

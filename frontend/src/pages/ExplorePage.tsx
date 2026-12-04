@@ -15,7 +15,7 @@ export default function ExplorePage() {
   useEffect(() => {
     if (hash && data.map) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" });
   }, [hash, data.map]);
-  return <div className="shell section"><Heading category="Культурный квартал" title="Площадки">Познакомьтесь с площадками и настройте условия прогулки.</Heading>
+  return <div className="shell section"><Heading category="Демонстрационный режим" title="Площадки">Познакомьтесь с площадками и настройте условия прогулки.</Heading>
     <div className="map-kind"><MapKindPicker kind={kind} change={value => setQuery(value === "ticket" ? { map: value } : {})}/></div>
     {data.loading && <Loading/>}
     {data.error && <><ErrorNotice>{data.error}</ErrorNotice><button className="button secondary" onClick={data.retry}>Повторить загрузку</button></>}

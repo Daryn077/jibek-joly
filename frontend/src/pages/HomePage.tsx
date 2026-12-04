@@ -7,15 +7,15 @@ export default function HomePage() {
   return <>
     <section className="hero">
       <div className="shell hero-inner">
-        <p className="eyebrow"><MapPin size={15}/> Культурный квартал Казахстана</p>
+        <p className="eyebrow"><MapPin size={15}/> Культурные путешествия по Казахстану</p>
         <h1>Культура<br/>в вашем <em>ритме</em></h1>
-        <p>От звуков домбры до искусства орнамента. Соберите прогулку по своим интересам и успейте на самое важное.</p>
-        <div className="actions"><Link className="button gold" to="/planner">Построить маршрут <ArrowRight size={19}/></Link><Link className="button glass" to="/explore">Смотреть площадки</Link></div>
+        <p>От музейных залов до городских парков. Выберите город и соберите прогулку по своим интересам.</p>
+        <div className="actions"><Link className="button gold" to="/city">Планировать путешествие <ArrowRight size={19}/></Link><Link className="button glass" to="/planner">Попробовать демо</Link></div>
       </div>
       <div className="ornament" aria-hidden="true"/>
     </section>
     <section className="shell benefits" aria-label="Возможности">{[
-      [Compass, "По вашим интересам", "Музыка, ремёсла и история в одном квартале."],
+      [Compass, "По вашим интересам", "Музеи, парки, музыка и ремёсла в городах Казахстана."],
       [CalendarClock, "С учётом расписания", "Время в пути, часы работы и обязательный сеанс."],
       [Route, "Гибкая прогулка", "Планы обновятся после визита с учётом фактического времени."],
     ].map(([Icon, title, description]) => {
@@ -23,7 +23,7 @@ export default function HomePage() {
       return <article key={String(title)}><span className="feature-icon"><BenefitIcon size={23}/></span><div><h2>{String(title)}</h2><p>{String(description)}</p></div></article>;
     })}</section>
     <section className="shell section destinations">
-      <div className="section-title"><div><p className="eyebrow">Места и истории</p><h2>Откройте культурный квартал</h2></div><Link className="text-link" to="/explore">Все площадки <ArrowRight size={18}/></Link></div>
+      <div className="section-title"><div><p className="eyebrow">Учебный квартал</p><h2>Попробуйте маршрут в демо-квартале</h2></div><Link className="text-link" to="/explore">Все площадки <ArrowRight size={18}/></Link></div>
       <div className="destination-grid">{destinations.map(([id, tag, name]) => <Link className="destination" key={id} to={"/explore#" + id}>
         <img src={venueInfo[id].image} alt="" loading="lazy"/><div><span>{tag}</span><h3>{name}</h3></div><ArrowRight size={20}/>
       </Link>)}</div>
