@@ -32,7 +32,12 @@ class CompleteVisitRequest(_Strict):
 
 
 class ReplanRequest(_Strict):
-    """Изменение условий во время прогулки. Не переданные поля остаются прежними."""
+    """Изменение условий во время прогулки.
+
+    Не переданные поля остаются прежними. "ticket": null, переданный ЯВНО, убирает билет
+    (это осознанное действие пользователя, а не автоматическая отмена).
+    start_time, budget_minutes и interest не меняются: дедлайн прогулки фиксирован.
+    """
 
     places: list[Place] | None = None
     transitions: list[Transition] | None = None

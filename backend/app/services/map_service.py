@@ -28,7 +28,10 @@ def get_map(name: str, data_dir: Path | None = None) -> MapData:
     try:
         return load_map(path)
     except ValidationError as exc:
-        err = AppError(f"Файл {path.name} не соответствует формату MapData", details={"errors": exc.errors()})
+        err = AppError(
+            f"Файл {path.name} не соответствует формату MapData",
+            code="DATA_FILE_INVALID",
+            details={"errors": exc.errors(include_url=False, include_context=False)},
+        )
         err.status_code = 500
-        err.code = "DATA_FILE_INVALID"
         raise err from exc

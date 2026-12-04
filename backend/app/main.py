@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(AppError)
     async def _app_error_handler(_: Request, exc: AppError) -> JSONResponse:
-        fields = [FieldError(field=exc.field, message=exc.message)] if exc.field else []
+        fields = [FieldError(field=f, message=m) for f, m in exc.fields]
         return _error(exc.status_code, ErrorBody(code=exc.code, message=exc.message, fields=fields, details=exc.details))
 
     @app.exception_handler(NotImplementedError)

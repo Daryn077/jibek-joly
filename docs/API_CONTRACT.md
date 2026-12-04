@@ -115,8 +115,8 @@ A→B и B→A — разные записи. Матрица обязана со
 | HTTP | code | Когда |
 |---|---|---|
 | 422 | VALIDATION_ERROR | неверный формат/значение; `fields[].field` указывает конкретное поле (`places.1.opening_time`) |
-| 404 | NOT_FOUND, EXPERIMENT_RESULTS_NOT_FOUND | нет прогулки / нет посчитанных результатов |
-| 409 | CONFLICT | действие невозможно в текущем состоянии (повторный визит, skip без ожидания решения) |
+| 404 | TRIP_NOT_FOUND, EXPERIMENT_RESULTS_NOT_FOUND | нет прогулки / нет посчитанных результатов |
+| 409 | ALREADY_VISITED, UNEXPECTED_PLACE, TRIP_FINISHED, TICKET_DECISION_REQUIRED, NO_TICKET_DECISION_PENDING, TICKET_ALREADY_ATTENDED | действие невозможно в текущем состоянии прогулки (см. раздел 6) |
 | 500 | DATA_FILE_INVALID | файл в `data/` не соответствует формату |
 | 501 | NOT_IMPLEMENTED | компонент ещё не реализован |
 
@@ -128,11 +128,11 @@ A→B и B→A — разные записи. Матрица обязана со
 | GET | /maps/default | — | `MapData` | 404, 500 | ✅ |
 | GET | /maps/ticket | — | `MapData` | 404, 500 | ✅ |
 | POST | /routes/plan | `RouteRequest` | `RouteResult` 200 | 422, 501 | валидация ✅, расчёт — 501 |
-| POST | /trips | `{ "request": RouteRequest }` | `TripState` 201 | 422, 501 | 501 |
-| GET | /trips/{id} | — | `TripState` | 404 | 501 |
-| POST | /trips/{id}/complete-visit | `{ "place_id", "actual_end_time" }` | `TripState` | 404, 409, 422 | валидация ✅, логика 501 |
-| POST | /trips/{id}/replan | `{ "places"?, "transitions"?, "ticket"? }` | `TripState` | 404, 409, 422 | 501 |
-| POST | /trips/{id}/skip-ticket | `{ "confirm": true }` | `TripState` | 404, 409, 422 | валидация ✅, логика 501 |
+| POST | /trips | `{ "request": RouteRequest }` | `TripState` 201 | 422, 501 | backend ✅, ждёт `plan_route` (501) |
+| GET | /trips/{id} | — | `TripState` | 404 | ✅ |
+| POST | /trips/{id}/complete-visit | `{ "place_id", "actual_end_time" }` | `TripState` | 404, 409, 422, 501 | backend ✅, ждёт `replan_route` |
+| POST | /trips/{id}/replan | `{ "places"?, "transitions"?, "ticket"? }` | `TripState` | 404, 409, 422, 501 | backend ✅, ждёт `replan_route` |
+| POST | /trips/{id}/skip-ticket | `{ "confirm": true }` | `TripState` | 404, 409, 422, 501 | backend ✅, ждёт `replan_route` |
 | GET | /experiments/results | — | `{ source_file, runs[], summary{} }` | 404 | ✅ (404, пока нет results.json) |
 
 ### Примеры
@@ -179,7 +179,31 @@ A→B и B→A — разные записи. Матрица обязана со
 `earliest_ticket_arrival: "10:41"`, `lateness_minutes: 1`, `visited_place_ids: ["C"]`.
 Затем `POST /skip-ticket {"confirm": true}` → `current_route.route_ids: ["A"]`, `remaining_minutes: 39`, `ticket_status: "skipped"`.
 
-## 6. Хранение состояния
+## 6. Правила прогулки (backend)
+
+| Действие | Условие | Ошибка |
+|---|---|---|
+| старт | `RouteRequest` валиден | 422 |
+| старт | дедлайн = `start_time + budget_minutes`, фиксируется навсегда | — |
+| complete-visit | прогулка ждёт решения по билету | 409 `TICKET_DECISION_REQUIRED` |
+| complete-visit | прогулка завершена (нет запланированных визитов) | 409 `TRIP_FINISHED` |
+| complete-visit | площадка уже в истории | 409 `ALREADY_VISITED` |
+| complete-visit | `place_id` ≠ следующей остановке плана | 409 `UNEXPECTED_PLACE`, `details.expected_place_id` |
+| complete-visit | `actual_end_time` < планового `visit_end` (визит не пройден полностью) | 422, поле `actual_end_time` |
+| replan | ни одного изменения | 422 |
+| replan | изменения делают запрос невалидным | 422 с путями полей |
+| replan | менять билет после посещения сеанса | 409 `TICKET_ALREADY_ATTENDED` |
+| skip-ticket | `confirm` ≠ true | 422, поле `confirm` |
+| skip-ticket | прогулка не ждёт решения по билету | 409 `NO_TICKET_DECISION_PENDING` |
+
+* В истории (`CompletedVisit`) фактическим является только `actual_end_time`; `arrival_time` и `visit_start` берутся из плана.
+* `trip_status` выводится из ответа движка: `ticket_unreachable` → `awaiting_ticket_decision`; пустой `route` → `finished`; иначе `active`.
+* `ticket_status = attended`, если сеанс есть в истории, независимо от ответа движка.
+* `replan` меняет только `places`, `transitions`, `ticket`; `start_time`, `budget_minutes`, `interest` фиксированы. Явный `"ticket": null` убирает билет. Изменение билета сбрасывает `ticket_skip_confirmed`.
+* Текущие условия хранятся в backend рядом с `TripState`; `initial_request` всегда остаётся исходным.
+* Любая операция атомарна: при ошибке движка (в т.ч. 501) или валидации состояние не меняется.
+
+## 7. Хранение состояния
 
 Прогулки — в памяти процесса (`InMemoryTripRepository`).
 Обновление страницы: состояние сохраняется (frontend хранит `trip_id`, например в `localStorage`).

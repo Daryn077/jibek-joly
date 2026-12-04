@@ -15,11 +15,10 @@ RESULTS_FILE = "results.json"
 def get_results(results_dir: Path | None = None) -> ExperimentResultsResponse:
     path = (results_dir or settings.results_dir) / RESULTS_FILE
     if not path.exists():
-        err = NotFoundError(
-            "Результаты эксперимента ещё не рассчитаны. Запустите: python -m experiments.run"
+        raise NotFoundError(
+            "Результаты эксперимента ещё не рассчитаны. Запустите: python -m experiments.run",
+            code="EXPERIMENT_RESULTS_NOT_FOUND",
         )
-        err.code = "EXPERIMENT_RESULTS_NOT_FOUND"
-        raise err
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     return ExperimentResultsResponse(
