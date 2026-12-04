@@ -135,6 +135,7 @@ A→B и B→A — разные записи. Матрица обязана со
 | POST | /trips/{id}/replan | `{ "places"?, "transitions"?, "ticket"? }` | `TripState` | 404, 409, 422, 500, 501 | backend ✅, ждёт `replan_route` |
 | POST | /trips/{id}/skip-ticket | `{ "confirm": true }` | `TripState` | 404, 409, 422, 500, 501 | backend ✅, ждёт `replan_route` |
 | GET | /experiments/results | — | `{ source_file, runs[], summary{} }` | 404 | ✅ (404, пока нет results.json) |
+| GET | /operations?stream=&limit= | — | `{ operations: OperationEntry[] }` | 422 | ✅ (см. раздел 6.2) |
 
 ### Примеры
 
@@ -233,6 +234,51 @@ A→B и B→A — разные записи. Матрица обязана со
   }
 }
 ```
+
+### 6.2. Журнал операций
+
+Требование защиты (официальный кейс): «покажите, какие остановки пересчитались и почему» и
+«объясните изменение результата по данным на экране или в журнале операций».
+
+Каждый **успешный** расчёт (`POST /routes/plan`, все действия прогулки) пишется в журнал.
+Неудачные операции (422, 409, 500, 501) не пишутся.
+
+`GET /api/v1/operations?stream=planner&limit=50` — `stream`: `planner` (расчёты планировщика)
+или id прогулки; без `stream` — все. `limit` 1..500. Порядок — от старых к новым.
+
+`OperationEntry`:
+
+| Поле | Смысл |
+|---|---|
+| id, timestamp | порядковый номер, время UTC (ISO 8601) |
+| operation | `plan`, `start_trip`, `complete_visit`, `replan`, `skip_ticket` |
+| stream, trip_id | поток и id прогулки |
+| notes | действие пользователя: «C: визит завершён в 10:29 (по плану 10:25, задержка 4 мин)» |
+| input_changes | изменения входа относительно прошлой операции того же потока: «A.closing_time: 12:00 → 10:50», «переход C→B: 5 → 15 мин» |
+| result | `status, route_ids, stops ["C 10:10–10:25"], finish_time, remaining_minutes, ticket_status, lateness_minutes` |
+| route_changes | что пересчиталось и почему: «A убрана из маршрута: <message> [budget_exceeded]», «A: прибытие 10:30 → 10:34, визит 10:30–10:55 → 10:34–10:59», «окончание 10:55 → 10:59, запас 5 → 1 мин» |
+| explanation | `RouteResult.explanation` |
+
+Пример:
+```json
+{
+  "operations": [
+    {
+      "id": 2, "timestamp": "2026-12-04T13:05:10+00:00", "operation": "plan", "stream": "planner", "trip_id": null,
+      "notes": [],
+      "input_changes": ["budget_minutes: 60 → 40"],
+      "result": { "status": "ok", "route_ids": ["C"], "stops": ["C 10:10–10:25"], "finish_time": "10:25",
+                  "remaining_minutes": 15, "ticket_status": "none", "lateness_minutes": 0 },
+      "route_changes": ["порядок: C → A ⇒ C", "A убрана из маршрута: ... [budget_exceeded]",
+                        "окончание 10:55 → 10:25, запас 5 → 15 мин"],
+      "explanation": "..."
+    }
+  ]
+}
+```
+
+Журнал хранится в памяти (последние 500 записей) и теряется при перезапуске. Для планировщика
+сравнение идёт с предыдущим расчётом на сервере — рассчитано на демонстрацию одним пользователем.
 
 ## 7. Хранение состояния
 

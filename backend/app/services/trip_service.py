@@ -36,6 +36,7 @@ from ..core.route_guard import RouteContext, context_for_plan, ensure_valid_resu
 from ..core.validation import merge_request, validate_complete_visit
 from ..repositories.trip_repository import TripRecord, TripRepository
 from ..schemas.requests import CompleteVisitRequest, ReplanRequest
+from .operation_log import OperationLog, operation_log
 
 Planner = Callable[[RouteRequest], RouteResult]
 Replanner = Callable[[RouteRequest, TripState], RouteResult]
@@ -73,6 +74,7 @@ class TripService:
         replanner: Replanner | None = None,
         id_factory: Callable[[], str] | None = None,
         checker: ResultChecker | None = None,
+        log: OperationLog | None = None,
     ):
         self.repository = repository
         self.planner = planner or _default_planner
@@ -80,6 +82,7 @@ class TripService:
         self.id_factory = id_factory or (lambda: uuid.uuid4().hex)
         # Проверка ответа движка (core/route_guard.py). В тестах логики можно подменить.
         self.checker = checker or ensure_valid_result
+        self.log = log if log is not None else operation_log
         # Одна блокировка на сервис: чтение-изменение-запись прогулки не перемежаются.
         self._lock = RLock()
 
@@ -112,12 +115,15 @@ class TripService:
             ticket_required=request.ticket is not None and not ticket_attended and not state.ticket_skip_confirmed,
         )
 
-    def _replan_and_save(self, state: TripState, request: RouteRequest) -> TripState:
+    def _replan_and_save(
+        self, state: TripState, request: RouteRequest, operation: str, notes: list[str]
+    ) -> TripState:
         """Пересчитать продолжение, проверить и сохранить.
         Если движок бросил исключение или вернул некорректный маршрут — ничего не сохраняется."""
         route = self.checker(request, self.replanner(request, state), self._context_for(state, request))
         new_state = self._apply_route(state, route)
         self.repository.save(TripRecord(state=new_state, current_request=request))
+        self.log.record(operation, state.id, request, route, trip_id=state.id, notes=notes)
         return new_state
 
     # --------------------------------------------------------------- use cases
@@ -140,6 +146,10 @@ class TripService:
         )
         with self._lock:
             self.repository.save(TripRecord(state=state, current_request=request))
+            self.log.record(
+                "start_trip", state.id, request, route, trip_id=state.id,
+                notes=[f"старт {request.start_time}, бюджет {request.budget_minutes} мин, дедлайн {deadline}"],
+            )
         return state
 
     def get_trip(self, trip_id: str) -> TripState:
@@ -169,7 +179,12 @@ class TripService:
                     "ticket_status": TicketStatus.ATTENDED if stop.is_ticket else state.ticket_status,
                 }
             )
-            return self._replan_and_save(moved, record.current_request)
+            delay = parse_hhmm(payload.actual_end_time) - parse_hhmm(stop.visit_end)
+            note = (
+                f"{stop.place_id}: визит завершён в {payload.actual_end_time} "
+                f"(по плану {stop.visit_end}" + (f", задержка {delay} мин)" if delay else ")")
+            )
+            return self._replan_and_save(moved, record.current_request, "complete_visit", [note])
 
     def replan(self, trip_id: str, payload: ReplanRequest) -> TripState:
         with self._lock:
@@ -196,7 +211,9 @@ class TripService:
             # Если билет изменили, предыдущее решение «продолжить без билета» больше не относится к нему.
             if "ticket" in changes:
                 state = state.model_copy(update={"ticket_skip_confirmed": False})
-            return self._replan_and_save(state, new_request)
+            return self._replan_and_save(
+                state, new_request, "replan", [f"изменены условия: {', '.join(sorted(changes))}"]
+            )
 
     def skip_ticket(self, trip_id: str, confirm: bool) -> TripState:
         with self._lock:
@@ -213,4 +230,6 @@ class TripService:
                     code="NO_TICKET_DECISION_PENDING",
                 )
             confirmed = state.model_copy(update={"ticket_skip_confirmed": True})
-            return self._replan_and_save(confirmed, record.current_request)
+            return self._replan_and_save(
+                confirmed, record.current_request, "skip_ticket", ["гость согласился продолжить без билета"]
+            )

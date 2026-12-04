@@ -16,8 +16,10 @@
 **№3 (Algorithms):** `constraints.py` → `optimizer.plan_route` (DFS) → снять `xfail` со сценариев 1–3, 6–7 →
 `explanations.py` → `replanner.py` (4, 5, 8) → `reference.py` → A, B → `data/test_maps/` → `experiments/`.
 
-**№1 (Backend):** `TripService` + `validate_complete_visit` → интеграционные тесты прогулки →
-снять `xfail` в `tests/integration` по мере готовности алгоритма → README/описание проекта.
+**№1 (Backend):** ✅ прогулка, ✅ проверка ответа алгоритма, ✅ журнал операций → интеграция в `develop`
+и снятие `xfail` по мере готовности алгоритма → материалы чекпоинта 02 → README и описание проекта.
 
-**№2 (Frontend):** форма параметров + загрузка `/maps/default` → SVG-карта → Timeline на `mockScenario1Result` →
-редактирование площадок/переходов/билета → режим прогулки → состояния loading/error/empty/success.
+**№2 (Frontend):** форма параметров + загрузка `/maps/default` → таблица площадок с карточками и
+редактированием (часы, длительность, доступность) → таблица переходов → расписание на `mockScenario1Result` →
+исключённые площадки с причинами → показ изменений после пересчёта (`/operations`) → режим прогулки →
+состояния loading/error/empty/success. Карту не делаем: официальный кейс её не требует.

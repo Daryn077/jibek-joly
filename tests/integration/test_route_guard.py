@@ -210,6 +210,7 @@ def test_ensure_valid_raises_with_details(make_request):
 def test_invalid_engine_result_never_saved(make_request):
     from backend.app.repositories.trip_repository import InMemoryTripRepository
     from backend.app.schemas.requests import CompleteVisitRequest
+    from backend.app.services.operation_log import OperationLog
     from backend.app.services.trip_service import TripService
 
     from .fake_engine import FakeEngine
@@ -218,7 +219,7 @@ def test_invalid_engine_result_never_saved(make_request):
             deadline="11:05", finish="10:59", total=59, remaining=6, additional=1, travel=5)  # дедлайн сдвинут
     engine = FakeEngine(SCENARIO_1, [bad])
     service = TripService(InMemoryTripRepository(), planner=engine.plan, replanner=engine.replan,
-                          id_factory=lambda: "t1")  # настоящая проверка
+                          id_factory=lambda: "t1", log=OperationLog())  # настоящая проверка
     before = service.start_trip(make_request())
     with pytest.raises(EngineResultError):
         service.complete_visit("t1", CompleteVisitRequest(place_id="C", actual_end_time="10:29"))

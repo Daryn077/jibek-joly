@@ -12,6 +12,7 @@ import pytest
 from algorithms.models import RouteStatus, TicketStatus
 from backend.app.api.endpoints.trips import get_trip_service
 from backend.app.repositories.trip_repository import InMemoryTripRepository
+from backend.app.services.operation_log import OperationLog
 from backend.app.services.trip_service import TripService
 from tests.conftest import request_payload
 
@@ -26,7 +27,7 @@ def fake_client(client):
 
     def use(engine: FakeEngine):
         service = TripService(InMemoryTripRepository(), planner=engine.plan, replanner=engine.replan,
-                              id_factory=lambda: "t1", checker=accept_any)
+                              id_factory=lambda: "t1", checker=accept_any, log=OperationLog())
         client.app.dependency_overrides[get_trip_service] = lambda: service
         return client
 
