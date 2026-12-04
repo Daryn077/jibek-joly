@@ -118,6 +118,7 @@ A→B и B→A — разные записи. Матрица обязана со
 | 404 | TRIP_NOT_FOUND, EXPERIMENT_RESULTS_NOT_FOUND | нет прогулки / нет посчитанных результатов |
 | 409 | ALREADY_VISITED, UNEXPECTED_PLACE, TRIP_FINISHED, TICKET_DECISION_REQUIRED, NO_TICKET_DECISION_PENDING, TICKET_ALREADY_ATTENDED | действие невозможно в текущем состоянии прогулки (см. раздел 6) |
 | 500 | DATA_FILE_INVALID | файл в `data/` не соответствует формату |
+| 500 | ENGINE_RESULT_INVALID | алгоритм вернул маршрут, нарушающий правила кейса; список нарушений — в `details.violations` (см. раздел 6.1). Маршрут пользователю не показывается, состояние прогулки не меняется |
 | 501 | NOT_IMPLEMENTED | компонент ещё не реализован |
 
 ## 5. Эндпоинты (префикс `/api/v1`)
@@ -127,12 +128,12 @@ A→B и B→A — разные записи. Матрица обязана со
 | GET | /health | — | `HealthResponse` | — | ✅ |
 | GET | /maps/default | — | `MapData` | 404, 500 | ✅ |
 | GET | /maps/ticket | — | `MapData` | 404, 500 | ✅ |
-| POST | /routes/plan | `RouteRequest` | `RouteResult` 200 | 422, 501 | валидация ✅, расчёт — 501 |
-| POST | /trips | `{ "request": RouteRequest }` | `TripState` 201 | 422, 501 | backend ✅, ждёт `plan_route` (501) |
+| POST | /routes/plan | `RouteRequest` | `RouteResult` 200 | 422, 500, 501 | валидация ✅, расчёт — 501 |
+| POST | /trips | `{ "request": RouteRequest }` | `TripState` 201 | 422, 500, 501 | backend ✅, ждёт `plan_route` (501) |
 | GET | /trips/{id} | — | `TripState` | 404 | ✅ |
-| POST | /trips/{id}/complete-visit | `{ "place_id", "actual_end_time" }` | `TripState` | 404, 409, 422, 501 | backend ✅, ждёт `replan_route` |
-| POST | /trips/{id}/replan | `{ "places"?, "transitions"?, "ticket"? }` | `TripState` | 404, 409, 422, 501 | backend ✅, ждёт `replan_route` |
-| POST | /trips/{id}/skip-ticket | `{ "confirm": true }` | `TripState` | 404, 409, 422, 501 | backend ✅, ждёт `replan_route` |
+| POST | /trips/{id}/complete-visit | `{ "place_id", "actual_end_time" }` | `TripState` | 404, 409, 422, 500, 501 | backend ✅, ждёт `replan_route` |
+| POST | /trips/{id}/replan | `{ "places"?, "transitions"?, "ticket"? }` | `TripState` | 404, 409, 422, 500, 501 | backend ✅, ждёт `replan_route` |
+| POST | /trips/{id}/skip-ticket | `{ "confirm": true }` | `TripState` | 404, 409, 422, 500, 501 | backend ✅, ждёт `replan_route` |
 | GET | /experiments/results | — | `{ source_file, runs[], summary{} }` | 404 | ✅ (404, пока нет results.json) |
 
 ### Примеры
@@ -202,6 +203,36 @@ A→B и B→A — разные записи. Матрица обязана со
 * `replan` меняет только `places`, `transitions`, `ticket`; `start_time`, `budget_minutes`, `interest` фиксированы. Явный `"ticket": null` убирает билет. Изменение билета сбрасывает `ticket_skip_confirmed`.
 * Текущие условия хранятся в backend рядом с `TripState`; `initial_request` всегда остаётся исходным.
 * Любая операция атомарна: при ошибке движка (в т.ч. 501) или валидации состояние не меняется.
+
+### 6.1. Проверка ответа алгоритма
+
+Перед отдачей пользователю backend пересчитывает каждый `RouteResult` (`backend/app/core/route_guard.py`)
+и сверяет с ответом алгоритма:
+
+* каждую остановку: переход по направленной матрице, `arrival_time`, `waiting_minutes`, `visit_start`,
+  `visit_end`, `visit_minutes` — по формулам раздела 2 и таблицы «Семантика RouteResult»;
+* обычный визит: площадка доступна, соответствует интересу, `visit_end ≤ closing_time`;
+* сеанс билета: прибытие ≤ `ticket.start_time`, визит = `ticket.start_time–ticket.end_time`, не больше одного раза;
+  обязательный сеанс не может пропасть при `status = ok`; после посещения или отказа — не включается;
+* любой визит: `visit_end ≤ deadline`, площадка не повторяется и не посещалась ранее;
+* итоги: `deadline`, `route_ids`, `visited_count`, `additional_visits_count`, `travel_minutes`,
+  `waiting_minutes`, `finish_time`, `remaining_minutes`, `total_minutes`;
+* `status = no_feasible_route | ticket_unreachable` ⇒ `route = []`; площадка не может быть одновременно
+  в `route` и `excluded_places`.
+
+Оптимальность не проверяется — это задача эталона `algorithms/reference.py`.
+
+Пример ответа:
+```json
+{
+  "error": {
+    "code": "ENGINE_RESULT_INVALID",
+    "message": "Алгоритм вернул маршрут, нарушающий правила кейса. Маршрут не показан пользователю.",
+    "fields": [],
+    "details": { "algorithm": "global_optimization", "violations": ["remaining_minutes 10 != 5"] }
+  }
+}
+```
 
 ## 7. Хранение состояния
 
