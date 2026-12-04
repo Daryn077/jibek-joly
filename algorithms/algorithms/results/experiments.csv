@@ -1,0 +1,37 @@
+﻿scenario,algorithm,expected_route,expected_ticket_reachable,expected_end_time,route,ticket_reachable,ticket_decision_correct,visit_count,wait_minutes,end_time,late_minutes,earliest_arrival,execution_ms,matches_reference
+map1_wait__original,A,B → A → E,True,11:05,A → E,True,True,2,27,11:05,0,,0.372124,False
+map1_wait__original,B,B → A → E,True,11:05,B → C → E,True,True,3,5,11:05,0,,0.091078,False
+map1_wait__original,C,B → A → E,True,11:05,B → A → E,True,True,3,6,11:05,0,,0.145881,True
+map1_wait__transition_plus_5,A,B → A → E,True,11:05,A → E,True,True,2,27,11:05,0,,0.111589,False
+map1_wait__transition_plus_5,B,B → A → E,True,11:05,C → A → E,True,True,3,8,11:05,0,,0.068233,False
+map1_wait__transition_plus_5,C,B → A → E,True,11:05,B → A → E,True,True,3,1,11:05,0,,0.129015,True
+map1_wait__ticket_minus_5,A,B → C → E,True,11:00,B → C → E,True,True,3,0,11:00,0,,0.068634,True
+map1_wait__ticket_minus_5,B,B → C → E,True,11:00,B → C → E,True,True,3,0,11:00,0,,0.057808,True
+map1_wait__ticket_minus_5,C,B → C → E,True,11:00,B → C → E,True,True,3,0,11:00,0,,0.143838,True
+map2_boundary__original,A,A → B → E → F,True,11:20,A → B → E → F,True,True,4,3,11:20,0,,0.100743,True
+map2_boundary__original,B,A → B → E → F,True,11:20,F → B → E,True,True,3,2,11:05,0,,0.10547,False
+map2_boundary__original,C,A → B → E → F,True,11:20,A → B → E → F,True,True,4,3,11:20,0,,0.263059,True
+map2_boundary__transition_plus_5,A,B → C → E → F,True,11:20,B → C → E → F,True,True,4,12,11:20,0,,0.088064,True
+map2_boundary__transition_plus_5,B,B → C → E → F,True,11:20,F → B → E,True,True,3,2,11:05,0,,0.070857,False
+map2_boundary__transition_plus_5,C,B → C → E → F,True,11:20,B → C → E → F,True,True,4,12,11:20,0,,0.254106,True
+map2_boundary__ticket_minus_5,A,A → C → E → F,True,11:15,A → C → E → F,True,True,4,1,11:15,0,,0.081804,True
+map2_boundary__ticket_minus_5,B,A → C → E → F,True,11:15,F → C → E,True,True,3,3,11:00,0,,0.068144,False
+map2_boundary__ticket_minus_5,C,A → C → E → F,True,11:15,A → C → E → F,True,True,4,1,11:15,0,,0.258422,True
+map3_greedy_trap__original,A,B → C → A → E,True,10:55,A → E,True,True,2,33,10:55,0,,0.082325,False
+map3_greedy_trap__original,B,B → C → A → E,True,10:55,A → E,True,True,2,33,10:55,0,,0.065019,False
+map3_greedy_trap__original,C,B → C → A → E,True,10:55,B → C → A → E,True,True,4,1,10:55,0,,0.083557,True
+map3_greedy_trap__transition_plus_5,A,B → C → E,True,10:55,A → E,True,True,2,33,10:55,0,,0.06556,False
+map3_greedy_trap__transition_plus_5,B,B → C → E,True,10:55,A → E,True,True,2,33,10:55,0,,0.058458,False
+map3_greedy_trap__transition_plus_5,C,B → C → E,True,10:55,B → C → E,True,True,3,5,10:55,0,,0.10522,True
+map3_greedy_trap__ticket_minus_5,A,B → C → E,True,10:50,A → E,True,True,2,28,10:50,0,,0.067532,False
+map3_greedy_trap__ticket_minus_5,B,B → C → E,True,10:50,A → E,True,True,2,28,10:50,0,,0.059149,False
+map3_greedy_trap__ticket_minus_5,C,B → C → E,True,10:50,B → C → E,True,True,3,5,10:50,0,,0.108595,True
+map4_unreachable__original,A,,False,10:00,,False,True,0,0,10:00,5,10:15,0.108325,True
+map4_unreachable__original,B,,False,10:00,,False,True,0,0,10:00,5,10:15,0.071759,True
+map4_unreachable__original,C,,False,10:00,,False,True,0,0,10:00,5,10:15,0.079691,True
+map4_unreachable__transition_plus_5,A,,False,10:00,,False,True,0,0,10:00,10,10:20,0.069325,True
+map4_unreachable__transition_plus_5,B,,False,10:00,,False,True,0,0,10:00,10,10:20,0.061904,True
+map4_unreachable__transition_plus_5,C,,False,10:00,,False,True,0,0,10:00,10,10:20,0.072891,True
+map4_unreachable__ticket_minus_5,A,,False,10:00,,False,True,0,0,10:00,10,10:15,0.06594,True
+map4_unreachable__ticket_minus_5,B,,False,10:00,,False,True,0,0,10:00,10,10:15,0.05934,True
+map4_unreachable__ticket_minus_5,C,,False,10:00,,False,True,0,0,10:00,10,10:15,0.069866,True

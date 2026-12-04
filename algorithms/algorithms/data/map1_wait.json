@@ -1,0 +1,209 @@
+{
+  "id": "map1_wait",
+  "title": "Ожидание открытия",
+  "changed_transition": [
+    "S",
+    "B"
+  ],
+  "request": {
+    "places": [
+      {
+        "id": "A",
+        "name": "Домбра",
+        "category": "music",
+        "tags": [
+          "music"
+        ],
+        "open_time": "10:32",
+        "close_time": "12:00",
+        "duration_minutes": 10,
+        "available": true
+      },
+      {
+        "id": "B",
+        "name": "Кюй",
+        "category": "music",
+        "tags": [
+          "music"
+        ],
+        "open_time": "10:00",
+        "close_time": "10:35",
+        "duration_minutes": 15,
+        "available": true
+      },
+      {
+        "id": "C",
+        "name": "Архив",
+        "category": "music",
+        "tags": [
+          "music"
+        ],
+        "open_time": "10:00",
+        "close_time": "10:45",
+        "duration_minutes": 10,
+        "available": true
+      },
+      {
+        "id": "D",
+        "name": "Орнамент",
+        "category": "crafts",
+        "tags": [
+          "crafts"
+        ],
+        "open_time": "10:00",
+        "close_time": "12:00",
+        "duration_minutes": 15,
+        "available": true
+      },
+      {
+        "id": "E",
+        "name": "Концерт",
+        "category": "event",
+        "tags": [
+          "event"
+        ],
+        "open_time": "10:00",
+        "close_time": "12:00",
+        "duration_minutes": 15,
+        "available": true
+      }
+    ],
+    "transitions": [
+      {
+        "from_id": "S",
+        "to_id": "A",
+        "minutes": 8
+      },
+      {
+        "from_id": "S",
+        "to_id": "B",
+        "minutes": 5
+      },
+      {
+        "from_id": "S",
+        "to_id": "C",
+        "minutes": 12
+      },
+      {
+        "from_id": "S",
+        "to_id": "D",
+        "minutes": 9
+      },
+      {
+        "from_id": "S",
+        "to_id": "E",
+        "minutes": 11
+      },
+      {
+        "from_id": "A",
+        "to_id": "B",
+        "minutes": 8
+      },
+      {
+        "from_id": "A",
+        "to_id": "C",
+        "minutes": 10
+      },
+      {
+        "from_id": "A",
+        "to_id": "D",
+        "minutes": 12
+      },
+      {
+        "from_id": "A",
+        "to_id": "E",
+        "minutes": 5
+      },
+      {
+        "from_id": "B",
+        "to_id": "A",
+        "minutes": 9
+      },
+      {
+        "from_id": "B",
+        "to_id": "C",
+        "minutes": 5
+      },
+      {
+        "from_id": "B",
+        "to_id": "D",
+        "minutes": 10
+      },
+      {
+        "from_id": "B",
+        "to_id": "E",
+        "minutes": 12
+      },
+      {
+        "from_id": "C",
+        "to_id": "A",
+        "minutes": 5
+      },
+      {
+        "from_id": "C",
+        "to_id": "B",
+        "minutes": 9
+      },
+      {
+        "from_id": "C",
+        "to_id": "D",
+        "minutes": 8
+      },
+      {
+        "from_id": "C",
+        "to_id": "E",
+        "minutes": 10
+      },
+      {
+        "from_id": "D",
+        "to_id": "A",
+        "minutes": 10
+      },
+      {
+        "from_id": "D",
+        "to_id": "B",
+        "minutes": 12
+      },
+      {
+        "from_id": "D",
+        "to_id": "C",
+        "minutes": 9
+      },
+      {
+        "from_id": "D",
+        "to_id": "E",
+        "minutes": 8
+      },
+      {
+        "from_id": "E",
+        "to_id": "A",
+        "minutes": 8
+      },
+      {
+        "from_id": "E",
+        "to_id": "B",
+        "minutes": 10
+      },
+      {
+        "from_id": "E",
+        "to_id": "C",
+        "minutes": 12
+      },
+      {
+        "from_id": "E",
+        "to_id": "D",
+        "minutes": 9
+      }
+    ],
+    "start_time": "10:00",
+    "budget_minutes": 70,
+    "interests": [
+      "music"
+    ],
+    "ticket": {
+      "place_id": "E",
+      "start_time": "10:50",
+      "end_time": "11:05"
+    }
+  }
+}
