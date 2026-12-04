@@ -1,0 +1,11 @@
+[project]
+name = "jibek-joly"
+version = "0.1.0"
+description = "JIBEK Joly — планирование культурных маршрутов с учётом расписания (IT FEST ASTANA 2026, Co-Pilot)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+xfail_strict = true

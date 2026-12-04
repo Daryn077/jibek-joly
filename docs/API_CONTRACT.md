@@ -1,0 +1,186 @@
+# API-контракт JIBEK Joly (v0.1.0)
+
+Источник истины для моделей — `algorithms/models.py`. TypeScript-зеркало — `frontend/src/types/api.ts`.
+Swagger: http://127.0.0.1:8000/docs (OpenAPI: `/api/v1/openapi.json`).
+Изменения контракта согласуются всеми тремя участниками и вносятся одновременно в три места:
+`models.py`, этот файл, `api.ts`.
+
+## 1. Функциональный интерфейс алгоритмов (пакет `algorithms`)
+
+| Функция | Вход | Выход | Модуль |
+|---|---|---|---|
+| `plan_route(request)` | `RouteRequest` | `RouteResult` (весь маршрут) | `optimizer.py` (алгоритм C) |
+| `replan_route(request, trip_state)` | `RouteRequest`, `TripState` | `RouteResult` (только продолжение) | `replanner.py` |
+| `plan_baseline_a(request)` | `RouteRequest` | `RouteResult` (`algorithm="id_order"`) | `baseline_a.py` |
+| `plan_baseline_b(request)` | `RouteRequest` | `RouteResult` (`algorithm="earliest_finish"`) | `baseline_b.py` |
+| `calculate_reference(request)` | `RouteRequest` | `ReferenceResult` | `reference.py` |
+
+Правила: функции чистые (без I/O и HTTP), не изменяют входные объекты (модели frozen),
+не зависят от `backend`. Пока функция не реализована — `NotImplementedError` (backend отдаёт HTTP 501).
+
+## 2. Время
+
+Внутри движка — целые минуты от начала суток (`time_utils.parse_hhmm / format_hhmm`).
+В JSON — строка `HH:MM` (00:00–23:59; дедлайн может быть `24:00`).
+
+## 3. Модели
+
+### Place
+| Поле | Тип | Правила |
+|---|---|---|
+| id | string | `^[A-Za-z0-9_-]{1,32}$`, уникален, не равен `start_place_id` |
+| name | string | 1–120 символов |
+| description | string | |
+| tags | string[] | коды интересов: `music`, `crafts`, `history`, … |
+| opening_time / closing_time | HH:MM | opening < closing |
+| visit_duration | int | 1..1440 минут |
+| available | bool | |
+| x, y | number | только для схемы карты, НЕ для расчёта переходов |
+
+### Transition (направленный)
+`from_id` (S или площадка) → `to_id` (площадка), `duration_minutes` 0..1440.
+A→B и B→A — разные записи. Матрица обязана содержать все пары
+`{S}∪places × places` (без петель); дубли запрещены. Переходы в S не нужны (возврат не требуется).
+
+### Ticket
+`place_id` (существующая площадка), `start_time < end_time`.
+Сеанс заменяет обычное посещение площадки; длительность = end − start; прибытие ≤ start; ожидание учитывается.
+
+### RouteRequest
+`start_time`, `budget_minutes` (1..1440, start+budget ≤ 24:00), `interest`, `start_place_id` (по умолчанию `"S"`),
+`places` (≥1), `transitions`, `ticket` (или `null`). Лишние поля запрещены.
+
+### RouteStop
+`place_id, place_name, arrival_time, visit_start, visit_end, travel_minutes` (переход от предыдущей точки),
+`waiting_minutes, visit_minutes, is_ticket`.
+
+### RouteResult — семантика полей
+
+| Поле | plan_route (полный маршрут) | replan_route (продолжение) |
+|---|---|---|
+| status | `ok` / `no_feasible_route` / `ticket_unreachable` | то же |
+| algorithm | `global_optimization`, `id_order`, `earliest_finish` | то же |
+| route, route_ids | все визиты от S | ТОЛЬКО новые визиты от текущей позиции; история — в `TripState.completed_visits` |
+| visited_count | число остановок в `route` (включая сеанс) | число новых остановок |
+| additional_visits_count | остановки по интересу, без сеанса | то же для продолжения |
+| total_minutes | `finish_time − start_time` | `finish_time − исходный start_time` (вся прогулка) |
+| travel_minutes / waiting_minutes | сумма по `route` | сумма по продолжению |
+| finish_time | конец последнего визита; если route пуст — `start_time` | конец последнего нового визита; если пуст — `current_time` |
+| deadline | `start_time + budget_minutes` | исходный дедлайн, не сдвигается |
+| remaining_minutes | `deadline − finish_time` | то же |
+| excluded_places | каждая площадка не из `route` с одной причиной | плюс `already_visited` для истории |
+| ticket_status | `none` / `planned` / `unreachable` | плюс `attended`, `skipped` |
+| earliest_ticket_arrival | самое раннее возможное прибытие на сеанс, если он недостижим; иначе `null` | |
+| lateness_minutes | `earliest_ticket_arrival − ticket.start_time`, иначе 0 | |
+| full_route_deficit_minutes | минимальное превышение дедлайна среди маршрутов, которые выполнимы по часам работы и билету и содержат больше доп. визитов, чем выбранный; `null`, если таких нет (сценарий 7: 5) | то же |
+| explanation | человекочитаемое резюме из фактических чисел | |
+
+`status = no_feasible_route` ⇒ `route = []` и объяснение. Предыдущий маршрут никогда не подставляется.
+`status = ticket_unreachable` ⇒ `route = []` до явного согласия (`skip-ticket`).
+
+### ExcludedPlace
+`place_id, place_name, reason, message, details{}`. Коды `reason`:
+
+| Код | Когда |
+|---|---|
+| `not_matching_interest` | тег не совпадает с интересом и площадка не билетная |
+| `unavailable` | `available = false` |
+| `closes_before_visit_end` | даже при самом раннем прибытии визит не завершается до закрытия |
+| `budget_exceeded` | по часам выполнимо, но конец позже дедлайна (`details.possible_end`, `details.deadline`) |
+| `already_visited` | площадка в истории прогулки |
+| `conflicts_with_ticket` | выполнима отдельно, но не совместима с обязательным сеансом |
+| `worsens_optimal_route` | выполнима отдельно, но включение ухудшает оптимум |
+
+### TripState
+`id, initial_request, current_place_id, current_time, deadline, visited_place_ids, completed_visits[], current_route (RouteResult), ticket_status, trip_status (active | awaiting_ticket_decision | finished), ticket_skip_confirmed`.
+
+`CompletedVisit`: `place_id, place_name, arrival_time, visit_start, actual_end_time, is_ticket`.
+
+### MapData (формат `data/*.json`)
+`map_id, title, description, is_official, start_point{id,name,x,y}, interests[{id,label}], defaults{start_time,budget_minutes,interest}, places, transitions, ticket`.
+
+## 4. Формат ошибок (все эндпоинты)
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Некорректные входные данные",
+    "fields": [{ "field": "start_time", "message": "String should match pattern ..." }],
+    "details": {}
+  }
+}
+```
+
+| HTTP | code | Когда |
+|---|---|---|
+| 422 | VALIDATION_ERROR | неверный формат/значение; `fields[].field` указывает конкретное поле (`places.1.opening_time`) |
+| 404 | NOT_FOUND, EXPERIMENT_RESULTS_NOT_FOUND | нет прогулки / нет посчитанных результатов |
+| 409 | CONFLICT | действие невозможно в текущем состоянии (повторный визит, skip без ожидания решения) |
+| 500 | DATA_FILE_INVALID | файл в `data/` не соответствует формату |
+| 501 | NOT_IMPLEMENTED | компонент ещё не реализован |
+
+## 5. Эндпоинты (префикс `/api/v1`)
+
+| Метод | URL | Request | Response | Ошибки | Статус реализации |
+|---|---|---|---|---|---|
+| GET | /health | — | `HealthResponse` | — | ✅ |
+| GET | /maps/default | — | `MapData` | 404, 500 | ✅ |
+| GET | /maps/ticket | — | `MapData` | 404, 500 | ✅ |
+| POST | /routes/plan | `RouteRequest` | `RouteResult` 200 | 422, 501 | валидация ✅, расчёт — 501 |
+| POST | /trips | `{ "request": RouteRequest }` | `TripState` 201 | 422, 501 | 501 |
+| GET | /trips/{id} | — | `TripState` | 404 | 501 |
+| POST | /trips/{id}/complete-visit | `{ "place_id", "actual_end_time" }` | `TripState` | 404, 409, 422 | валидация ✅, логика 501 |
+| POST | /trips/{id}/replan | `{ "places"?, "transitions"?, "ticket"? }` | `TripState` | 404, 409, 422 | 501 |
+| POST | /trips/{id}/skip-ticket | `{ "confirm": true }` | `TripState` | 404, 409, 422 | валидация ✅, логика 501 |
+| GET | /experiments/results | — | `{ source_file, runs[], summary{} }` | 404 | ✅ (404, пока нет results.json) |
+
+### Примеры
+
+`GET /api/v1/health` →
+```json
+{ "status": "ok", "service": "JIBEK Joly API", "version": "0.1.0", "algorithms_version": "0.1.0", "data_dir_exists": true }
+```
+
+`POST /api/v1/routes/plan` (сценарий 1; `places`/`transitions` — из `GET /maps/default`):
+```json
+{
+  "start_time": "10:00", "budget_minutes": 60, "interest": "music", "start_place_id": "S",
+  "places": [ { "id": "A", "name": "Зал домбры", "description": "", "tags": ["music"],
+                "opening_time": "10:30", "closing_time": "12:00", "visit_duration": 25,
+                "available": true, "x": 320, "y": 80 } ],
+  "transitions": [ { "from_id": "S", "to_id": "A", "duration_minutes": 10 } ],
+  "ticket": null
+}
+```
+Ожидаемый ответ (значения из условия кейса; `excluded_places` вычисляет алгоритм):
+```json
+{
+  "status": "ok", "algorithm": "global_optimization",
+  "route": [
+    { "place_id": "C", "place_name": "Аудиоархив", "arrival_time": "10:10", "visit_start": "10:10", "visit_end": "10:25",
+      "travel_minutes": 10, "waiting_minutes": 0, "visit_minutes": 15, "is_ticket": false },
+    { "place_id": "A", "place_name": "Зал домбры", "arrival_time": "10:30", "visit_start": "10:30", "visit_end": "10:55",
+      "travel_minutes": 5, "waiting_minutes": 0, "visit_minutes": 25, "is_ticket": false }
+  ],
+  "route_ids": ["C", "A"], "visited_count": 2, "additional_visits_count": 2,
+  "total_minutes": 55, "travel_minutes": 15, "waiting_minutes": 0, "remaining_minutes": 5,
+  "finish_time": "10:55", "deadline": "11:00", "excluded_places": [ "..." ],
+  "ticket_status": "none", "earliest_ticket_arrival": null, "lateness_minutes": 0,
+  "full_route_deficit_minutes": null, "explanation": "..."
+}
+```
+
+`POST /api/v1/trips/{id}/complete-visit` (сценарий 8):
+```json
+{ "place_id": "C", "actual_end_time": "10:26" }
+```
+→ `TripState` с `trip_status: "awaiting_ticket_decision"`, `current_route.status: "ticket_unreachable"`,
+`earliest_ticket_arrival: "10:41"`, `lateness_minutes: 1`, `visited_place_ids: ["C"]`.
+Затем `POST /skip-ticket {"confirm": true}` → `current_route.route_ids: ["A"]`, `remaining_minutes: 39`, `ticket_status: "skipped"`.
+
+## 6. Хранение состояния
+
+Прогулки — в памяти процесса (`InMemoryTripRepository`).
+Обновление страницы: состояние сохраняется (frontend хранит `trip_id`, например в `localStorage`).
+Перезапуск сервера: состояние ТЕРЯЕТСЯ. При необходимости — JSON/SQLite за тем же интерфейсом.

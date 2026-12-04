@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Палитра JIBEK Joly: изумруд, золото, песок. */
+@theme {
+  --color-emerald-brand: #0f6b5c;
+  --color-emerald-deep: #0a4a40;
+  --color-gold: #d4a63a;
+  --color-sand: #f4ecdc;
+  --color-sand-dark: #e6d7b8;
+  --color-ink: #1f2a2a;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-sand text-ink antialiased;
+}
+
+/* Сдержанный орнаментальный бордюр (условный мотив, собственная SVG-разработка). */
+.ornament-border {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 0 12 4 T24 4' fill='none' stroke='%23d4a63a' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  height: 8px;
+}
