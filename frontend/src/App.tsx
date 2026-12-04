@@ -1,21 +1,17 @@
-import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/layout/Layout";
-import HomePage from "./pages/HomePage";
-import ExplorePage from "./pages/ExplorePage";
 import PlannerPage from "./pages/PlannerPage";
 import TripPage from "./pages/TripPage";
-import { Loading } from "./components/Shared";
+import AnalyticsPage from "./pages/AnalyticsPage";
+import { LocaleProvider } from "./i18n";
 
-const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"));
 export default function App() {
-  return <Suspense fallback={<div className="shell section"><Loading/></div>}><Routes><Route element={<Layout/>}>
-    <Route index element={<HomePage/>}/>
+  return <LocaleProvider><Routes><Route element={<Layout/>}>
+    <Route index element={<Navigate to="/planner" replace/>}/>
     <Route path="planner" element={<PlannerPage/>}/>
-    <Route path="explore" element={<ExplorePage/>}/>
     <Route path="trip" element={<TripPage/>}/>
     <Route path="trip/:id" element={<TripPage/>}/>
     <Route path="analytics" element={<AnalyticsPage/>}/>
-    <Route path="*" element={<Navigate to="/" replace/>}/>
-  </Route></Routes></Suspense>;
+    <Route path="*" element={<Navigate to="/planner" replace/>}/>
+  </Route></Routes></LocaleProvider>;
 }

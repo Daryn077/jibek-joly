@@ -1,123 +1,183 @@
-import { ExperimentHighlights } from "../components/ExperimentHighlights";
 import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { teamApi, ApiError } from "../services/api";
-import { Empty, ErrorNotice, Heading, Loading } from "../components/Shared";
-import { errorMessage } from "../state";
-import { AlgorithmComparison, algorithmLabels, algorithmLetter } from "../components/AlgorithmComparison";
-import { ScenarioReplay, scenarioRequest } from "../components/ScenarioReplay";
-import type { ExperimentResults, ExperimentRun } from "../types/api";
+import { api, ApiError } from "../services/api";
+import { useLocale } from "../i18n";
+import { ErrorNotice, Loading } from "../components/Shared";
+import { RouteDetails } from "../components/RouteDetails";
+import type { ExperimentResults, ExperimentRun, RouteRequest, RouteResult } from "../types/api";
+import { timeIsValid } from "../state";
 
-const display = (value: unknown): string => value == null ? "—" : typeof value === "boolean" ? (value ? "Да" : "Нет")
-  : typeof value === "object" ? JSON.stringify(value) : String(value);
-const testMaps = ["map_01", "map_02", "map_03", "map_04"];
-const scenarioMap = (run: ExperimentRun) => String(run.scenario_id).split("/")[0];
-function chartRows(runs: ExperimentRun[]) {
-  const groups = new Map<string, ExperimentRun[]>();
-  runs.forEach(run => {
-    const key = algorithmLetter(run.algorithm);
-    groups.set(key, [...(groups.get(key) ?? []), run]);
-  });
-  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([algorithm, rows]) => ({
-    algorithm,
-    visits: rows.reduce((sum, run) => sum + run.total_visits_count, 0),
-    travel: rows.reduce((sum, run) => sum + run.travel_minutes, 0),
-    waiting: rows.reduce((sum, run) => sum + run.waiting_minutes, 0),
-  }));
+const datasets = ["map_01", "map_02", "map_03", "map_04"];
+const letters: Record<string, string> = { id_order: "A", earliest_finish: "B", global_optimization: "C" };
+const letter = (algorithm: string) => letters[algorithm] ?? algorithm;
+const datasetOf = (run: ExperimentRun) => String(run.scenario_id).split("/")[0];
+function readObject(value: unknown): Record<string, unknown> | null {
+  try {
+    const parsed = typeof value === "string" ? JSON.parse(value) : value;
+    return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch { return null; }
 }
+function getInput(run: ExperimentRun): RouteRequest | null {
+  const raw = readObject(run.input_conditions);
+  const input = (readObject(raw?.request) ?? raw) as Partial<RouteRequest> | null;
+  return input && typeof input.start_time === "string" && typeof input.budget_minutes === "number" &&
+    typeof input.start_place_id === "string" && typeof input.interest === "string" && Object.hasOwn(input, "ticket") &&
+    (input.ticket === null || Boolean(input.ticket?.place_id)) &&
+    Array.isArray(input.places) && Array.isArray(input.transitions) ? input as RouteRequest : null;
+}
+const show = (value: unknown) => value == null ? "—" : typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
+
 export default function AnalyticsPage() {
+  const { t } = useLocale();
   const [data, setData] = useState<ExperimentResults>();
-  const [error, setError] = useState("");
-  const [missing, setMissing] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>();
+  const [busy, setBusy] = useState(true);
   const [attempt, setAttempt] = useState(0);
-  const [map, setMap] = useState("");
-  const [scenario, setScenario] = useState("");
-  const [algorithm, setAlgorithm] = useState("");
+  const [dataset, setDataset] = useState("");
   useEffect(() => {
-    let current = true;
-    teamApi.getExperimentResults().then(result => {
-      if (current) { setData(result); setLoading(false); }
-    }).catch(err => {
-      if (current) {
-        setMissing(err instanceof ApiError && err.body.code === "EXPERIMENT_RESULTS_NOT_FOUND");
-        setError(errorMessage(err));
-        setLoading(false);
-      }
-    });
-    return () => { current = false; };
+    let active = true;
+    api.getExperimentResults().then(value => { if (active) setData(value); }).catch(err => {
+      if (active) setError(err);
+    }).finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
   }, [attempt]);
-  const mapRuns = data?.runs.filter(run => !map || scenarioMap(run) === map) ?? [];
-  const allScenarios = new Set(data?.runs.map(run => String(run.scenario_id)) ?? []);
-  const scenarios = [...new Set(mapRuns.map(run => String(run.scenario_id)))];
-  const algorithms = [...new Set(data?.runs.map(run => algorithmLetter(run.algorithm)) ?? [])].sort();
-  const displayed = mapRuns.filter(run => (!scenario || scenario === String(run.scenario_id)) && (!algorithm || algorithm === algorithmLetter(run.algorithm)));
-  const chart = chartRows(displayed);
-  const [runIndex, setRunIndex] = useState<number>();
-  const selectedRun = runIndex == null ? undefined : data?.runs[runIndex];
-  const replay = selectedRun ? scenarioRequest(selectedRun.input_conditions) : null;
-  return <div className="shell section">
-    <Heading category="Эксперимент команды" title="Аналитика маршрутов">Четыре тестовые карты по 5–7 площадок. По три варианта условий и три алгоритма на карту — 12 сценариев и 36 прогонов.</Heading>
-    <div className="algorithm-grid">{[
-      ["A", "Последовательный выбор", "Посещает доступные площадки в порядке их ID."],
-      ["B", "Локальная оптимизация", "Выбирает визит с самым ранним окончанием. При равенстве используется ID."],
-      ["C", "Глобальная оптимизация", "Анализирует весь маршрут с учётом расписания, бюджета и билета."],
-    ].map(([id, title, text]) => <article key={id} className="card algorithm"><span className="stop">{id}</span><h2>{title}</h2><p>{text}</p></article>)}</div>
-    <details className="card settings scenario-notes"><summary>Условия эксперимента</summary><p>Карты проверяют ожидание открытия, визит до закрытия, выбор перед сеансом и недостижимый билет.</p><ol><li>Исходные условия.</li><li>Один направленный переход длиннее на 5 минут.</li><li>Начало и конец сеанса на 5 минут раньше.</li></ol><p>Перед дополнительным визитом A и B проверяют, можно ли после него успеть на сеанс напрямую.</p></details>
-    <section aria-label="Тестовые карты">
-      <div className="test-maps">{testMaps.map((id, index) => {
-        const runs = data?.runs.filter(run => scenarioMap(run) === id) ?? [];
-        const published = new Set(runs.map(run => String(run.scenario_id))).size;
-        return <article key={id} className="card"><h3>Карта {index + 1}</h3>
-          <p>{runs.length ? published + " сценария · " + runs.length + " прогонов опубликовано" : "Ожидает результатов команды"}</p>
-        </article>;
-      })}</div>
+  const algorithms: Record<string, string> = {
+    A: t("Последовательный выбор", "Кезекпен таңдау", "Sequential selection"),
+    B: t("Выбор по раннему завершению", "Ерте аяқталу бойынша таңдау", "Earliest finish selection"),
+    C: t("Глобальная оптимизация", "Жаһандық оңтайландыру", "Global optimization"),
+  };
+  const all = data?.runs ?? [];
+  const baseline = all.filter(run => getInput(run)?.ticket === null);
+  const experimentRuns = all.filter(run => !baseline.includes(run));
+  const summary = Object.keys(algorithms).map(id => {
+    const rows = experimentRuns.filter(run => letter(run.algorithm) === id);
+    const official = Object.entries(data?.summary ?? {}).find(([key]) => letter(key) === id)?.[1];
+    const published = readObject(official);
+    const decisions = rows.flatMap(run => {
+      const expected = readObject(run.expected_result)?.ticket_reachable;
+      return typeof expected === "boolean" && typeof run.ticket_reachable === "boolean" ? [expected === run.ticket_reachable] : [];
+    });
+    const feasible = rows.filter(run => readObject(run.expected_result)?.ticket_reachable === true && typeof run.matches_reference === "boolean");
+    const ratio = (values: boolean[]) => values.length ? values.filter(Boolean).length + "/" + values.length : "—";
+    return { id, decisions: published?.ticket_reachability_correct ?? published?.correct_ticket_decisions ?? ratio(decisions),
+      optimal: published?.optimal_feasible_count ?? published?.optimal_schedules ?? ratio(feasible.map(run => run.matches_reference === true)) };
+  });
+  const example = all.flatMap(b => {
+    if (letter(b.algorithm) !== "B") return [];
+    const c = all.find(run => run.scenario_id === b.scenario_id && letter(run.algorithm) === "C");
+    return c && (c.ticket_reachable === true && b.ticket_reachable === false ||
+      c.ticket_reachable === b.ticket_reachable && (c.total_visits_count > b.total_visits_count ||
+        c.total_visits_count === b.total_visits_count && Boolean(c.finish_time && b.finish_time && c.finish_time < b.finish_time))) ? [{ b, c }] : [];
+  })[0];
+  const noData = error instanceof ApiError && error.body.code === "EXPERIMENT_RESULTS_NOT_FOUND";
+  const columns = [
+    t("Сценарий", "Сценарий", "Scenario"), t("Режим", "Режим", "Mode"), t("Ожидалось", "Күтілген нәтиже", "Expected"),
+    t("Получено", "Нақты нәтиже", "Actual"), t("Метрики", "Көрсеткіштер", "Metrics"), t("Расчёт, мс", "Есептеу, мс", "Runtime, ms"),
+  ];
+  function table(runs: ExperimentRun[]) {
+    return <div className="table-scroll" tabIndex={0}><table className="experiments">
+      <thead><tr>{columns.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{runs.map((run, index) => {
+        const id = letter(run.algorithm);
+        const request = getInput(run);
+        const actual = readObject(run.actual_result);
+        const yesNo = (value: boolean | null) => value == null ? "—" : value ? t("да", "иә", "yes") : t("нет", "жоқ", "no");
+        const metric = (key: string, value: unknown) => <div><dt>{key}</dt><dd>{show(value)}</dd></div>;
+        const closing = Array.isArray(actual?.route) && request ? request.places.filter(place =>
+          (actual.route as { place_id?: string; visit_end?: string }[]).some(stop => stop?.place_id === place.id && stop.visit_end === place.closing_time)) : [];
+        return <tr key={String(run.scenario_id) + run.algorithm + index}>
+          <th scope="row">{run.scenario_id}<details><summary>{t("Подробности", "Толығырақ", "Details")}</summary>
+            <h4>{t("Входные данные", "Бастапқы деректер", "Inputs")}</h4><pre>{show(run.input_conditions)}</pre>
+            <h4>{t("Расписание", "Кесте", "Schedule")}</h4><pre>{show(actual?.route ?? run.actual_result)}</pre>
+            {request && id === "C" && <Replay input={request}/>}
+          </details></th>
+          <td>{id} · {algorithms[id] ?? run.algorithm}</td><td><pre>{show(run.expected_result)}</pre></td><td><pre>{show(run.actual_result)}</pre></td>
+          <td><dl className="row-metrics">
+            {metric(t("Визиты", "Сапарлар", "Visits"), run.total_visits_count)}
+            {metric(t("Ожидание, мин", "Күту, мин", "Wait, min"), run.waiting_minutes)}
+            {metric(t("Финиш", "Аяқталуы", "Finish"), run.finish_time)}
+            {metric(t("Билет достижим", "Билетке үлгеру", "Ticket reachable"), yesNo(run.ticket_reachable))}
+            {metric(t("Совпадение с эталоном", "Эталонға сәйкестік", "Matches reference"), yesNo(run.matches_reference))}
+          </dl>{closing.length > 0 && <small>{t("Ровно при закрытии", "Дәл жабылғанда", "Exactly at closing")} · {closing.map(p => p.id).join(", ")}</small>}</td>
+          <td>{show(run.runtime_ms)}</td>
+        </tr>;
+      })}</tbody>
+    </table></div>;
+  }
+
+  return <div className="stack">
+    <header className="page-title"><h1>{t("Эксперименты", "Тәжірибелер", "Experiments")}</h1>
+      <p>{t("Программа: 4 набора по 5–7 площадок, 12 сценариев и 36 прогонов A/B/C.", "Бағдарлама: 5–7 орыннан 4 жиын, 12 сценарий және 36 A/B/C сынағы.", "Protocol: 4 datasets of 5–7 venues, 12 scenarios and 36 A/B/C runs.")}</p>
+    </header>
+    <section className="panel stack"><h2>{t("Режимы сравнения", "Салыстыру режимдері", "Comparison modes")}</h2>
+      <ul className="line-list">{Object.entries(algorithms).map(([id, label]) => <li key={id}><strong>{id} · {label}</strong></li>)}</ul>
+      <div className="table-scroll" tabIndex={0}><table>
+        <thead><tr><th scope="col">{t("Набор данных", "Деректер жиыны", "Dataset")}</th>
+          <th scope="col">{t("Опубликовано прогонов", "Жарияланған сынақтар", "Published runs")}</th></tr></thead>
+        <tbody>{datasets.map((id, index) => <tr key={id}><th scope="row">{index + 1}</th>
+          <td>{data ? experimentRuns.filter(run => datasetOf(run) === id).length : "—"}</td></tr>)}</tbody>
+      </table></div>
+      {busy && <Loading/>}
+      {!busy && (noData || !error && !all.length) && <p className="notice">{t("Команда ещё не опубликовала результаты.", "Команда нәтижелерді әлі жарияламады.", "The team has not published any results yet.")}</p>}
+      {!noData && <ErrorNotice error={error}/>}
+      {!busy && <button className="secondary" onClick={() => { setBusy(true); setError(undefined); setAttempt(value => value + 1); }}>
+        {t("Обновить результаты", "Нәтижелерді жаңарту", "Refresh results")}</button>}
     </section>
-    {loading && <Loading>Загружаем результаты команды…</Loading>}
-    {!loading && missing && <Empty>{error}</Empty>}
-    {!loading && error && !missing && <ErrorNotice>{error}</ErrorNotice>}
-    {!loading && error && <button className="button secondary editor-actions" onClick={() => { setLoading(true); setError(""); setMissing(false); setAttempt(n => n + 1); }}>Обновить результаты</button>}
-    {!loading && data && !data.runs.length && <Empty>Файл получен. В нём пока нет прогонов.</Empty>}
-    {!loading && <ExperimentHighlights runs={data?.runs ?? []}/>}
-    {data && data.runs.length > 0 && <div className="stack editor-actions">
-      <div className="experiment-kpis">
-        <div className="card"><strong>{allScenarios.size}</strong><span>Сценариев</span></div>
-        <div className="card"><strong>{data.runs.length}</strong><span>Прогонов команды</span></div>
-        <div className="card"><strong>{data.runs.filter(r => r.matches_reference === true).length}/{data.runs.filter(r => typeof r.matches_reference === "boolean").length || "—"}</strong><span>Совпадения с эталоном</span></div>
-        <div className="card"><strong>{display(data.runs.every(r => Number.isFinite(r.runtime_ms)) ? (data.runs.reduce((total, r) => total + r.runtime_ms, 0) / data.runs.length).toFixed(2) : null)}</strong><span>Среднее время расчёта, мс</span></div>
-      </div>
-      <section className="card settings"><h2>Результаты прогонов</h2>
-        <p>{allScenarios.size} сценариев · {data.runs.length} прогонов · {data.source_file}</p>
-        <div className="fields two analytics-filters">
-          <label>Тестовая карта<select value={map} onChange={e => { setMap(e.target.value); setScenario(""); setRunIndex(undefined); }}><option value="">Все карты</option>{testMaps.filter(id => data.runs.some(run => scenarioMap(run) === id)).map(id => <option value={id} key={id}>Карта {testMaps.indexOf(id) + 1}</option>)}</select></label>
-          <label>Сценарий<select value={scenario} onChange={e => setScenario(e.target.value)}><option value="">Все сценарии</option>{scenarios.map(s => <option key={s}>{s}</option>)}</select></label>
-          <label>Алгоритм<select value={algorithm} onChange={e => setAlgorithm(e.target.value)}><option value="">Все алгоритмы</option>{algorithms.map(a => <option key={a} value={a}>{algorithmLabels[a] ?? a}</option>)}</select></label>
-        </div>
-      </section>
-      {displayed.length > 0 ? <>
-        <AlgorithmComparison runs={displayed} summary={map || scenario || algorithm ? {} : data.summary}/>
-        <div className="algorithm-grid charts">
-          <section className="card settings"><h2>Визиты</h2><ResponsiveContainer width="100%" height={240}><BarChart data={chart}>
-            <CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="algorithm"/><YAxis allowDecimals={false}/><Tooltip/><Bar name="Визиты" dataKey="visits" fill="#28705a"/>
-          </BarChart></ResponsiveContainer></section>
-          <section className="card settings"><h2>Переходы и ожидание, мин</h2><ResponsiveContainer width="100%" height={240}><BarChart data={chart}>
-            <CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="algorithm"/><YAxis allowDecimals={false}/><Tooltip/><Legend/>
-            <Bar name="Переходы" dataKey="travel" fill="#28705a"/><Bar name="Ожидание" dataKey="waiting" fill="#c5a46d"/>
-          </BarChart></ResponsiveContainer></section>
-        </div>
-        <div className="card table-wrap" tabIndex={0} aria-label="Таблица прогонов"><table>
-          <thead><tr>{["Сценарий", "Алгоритм", "Маршрут", "Визиты", "Доп. визиты", "Переходы, мин", "Ожидание, мин", "Финиш", "Запас, мин", "Билет достижим", "Опоздание, мин", "Совпадение с эталоном", "Расчёт, мс", "Условия и результаты"].map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-          <tbody>{displayed.map((run, index) => <tr key={run.scenario_id + ":" + run.algorithm + ":" + index}>
-            <td>{run.scenario_id}</td><td>{algorithmLabels[run.algorithm] ?? run.algorithm}</td><td>{Array.isArray(run.route) ? (run.route.join(" → ") || "—") : display(run.route)}</td>
-            <td>{display(run.total_visits_count)}</td><td>{display(run.additional_visits_count)}</td><td>{display(run.travel_minutes)}</td><td>{display(run.waiting_minutes)}</td>
-            <td>{display(run.finish_time)}</td><td>{display(run.remaining_minutes)}</td><td>{display(run.ticket_reachable)}</td><td>{display(run.lateness_minutes)}</td>
-            <td>{display(run.matches_reference)}</td><td>{display(run.runtime_ms)}</td><td><a className="text-link" href="#run-details" onClick={event => { event.preventDefault(); setRunIndex(data.runs.indexOf(run)); requestAnimationFrame(() => document.getElementById("run-details")?.scrollIntoView({ block: "start", behavior: "smooth" })); }}>Открыть</a></td>
-          </tr>)}</tbody>
-        </table></div>
-      </> : <Empty>Для выбранной пары нет прогонов.</Empty>}
-      {selectedRun && <section className="card settings run-detail" id="run-details"><h2>Сценарий {selectedRun.scenario_id} · {algorithmLabels[selectedRun.algorithm] ?? selectedRun.algorithm}</h2><details><summary>Входные данные</summary><pre>{JSON.stringify(selectedRun.input_conditions, null, 2)}</pre></details><details><summary>Ожидаемый результат</summary><pre>{JSON.stringify(selectedRun.expected_result, null, 2)}</pre></details><details open><summary>Фактический результат и расписание</summary><pre>{JSON.stringify(selectedRun.actual_result, null, 2)}</pre></details><p>Совпадение с эталоном — {display(selectedRun.matches_reference)}</p>{!replay && <p>Для пересчёта необходим полный RouteRequest в поле input_conditions.</p>}</section>}
-      {replay && <ScenarioReplay key={runIndex} request={replay}/>}
-      {Object.keys(data.summary).length > 0 && <details className="card settings team-metrics" open><summary>Командная сводка — достижимость и оптимальные расписания</summary><dl>{Object.entries(data.summary).map(([key, value]) => <div key={key}><dt>{algorithmLabels[key] ?? key}</dt><dd>{value && typeof value === "object" ? <pre>{JSON.stringify(value, null, 2)}</pre> : display(value)}</dd></div>)}</dl></details>}
-    </div>}
+    <section className="panel stack"><h2>{t("Базовое сравнение без билета", "Билетсіз негізгі салыстыру", "Baseline comparison without tickets")}</h2>
+      {baseline.length ? table(baseline) : <p>{t("Опубликованных базовых прогонов пока нет.", "Негізгі сынақтар әлі жарияланбаған.", "No baseline runs have been published.")}</p>}
+    </section>
+    {all.length > 0 && <section className="panel stack"><h2>{t("Прогоны по наборам данных", "Деректер жиыны бойынша сынақтар", "Runs by dataset")}</h2>
+      <div className="table-scroll" tabIndex={0}><table>
+        <thead><tr><th scope="col">{t("Алгоритм", "Алгоритм", "Algorithm")}</th>
+          <th scope="col">{t("Верные решения по билету", "Билет бойынша дұрыс шешімдер", "Correct ticket decisions")}</th>
+          <th scope="col">{t("Оптимальные выполнимые маршруты", "Орындалатын оңтайлы бағыттар", "Optimal feasible routes")}</th></tr></thead>
+        <tbody>{summary.map(row => <tr key={row.id}><th scope="row">{row.id}</th><td>{show(row.decisions)}</td><td>{show(row.optimal)}</td></tr>)}</tbody>
+      </table></div>
+      <select aria-label={t("Набор данных", "Деректер жиыны", "Dataset")} value={dataset} onChange={event => setDataset(event.target.value)}>
+        <option value="">{t("Все наборы", "Барлық жиындар", "All datasets")}</option>
+        {datasets.map((id, index) => <option key={id} value={id}>{t("Набор", "Жиын", "Dataset")} {index + 1}</option>)}
+      </select>
+      {experimentRuns.some(run => !dataset || datasetOf(run) === dataset) ? table(experimentRuns.filter(run => !dataset || datasetOf(run) === dataset)) :
+        <p>{t("По этому набору результатов пока нет.", "Бұл жиынның нәтижелері әзірге жоқ.", "No results for this dataset yet.")}</p>}
+      {example && <p>{t("Пример преимущества C над B", "C режимінің B режимінен артықшылығы", "Example of C outperforming B")} · {example.b.scenario_id} · B {example.b.total_visits_count} / {example.b.finish_time} · C {example.c.total_visits_count} / {example.c.finish_time}</p>}
+      {data && Object.keys(data.summary).length > 0 && <details><summary>{t("Сводка команды и независимый эталон", "Команда қорытындысы және тәуелсіз эталон", "Team summary and independent reference")}</summary><pre>{show(data.summary)}</pre></details>}
+    </section>}
+  </div>;
+}
+
+function Replay({ input }: { input: RouteRequest }) {
+  const { t } = useLocale();
+  const [edge, setEdge] = useState(0);
+  const [duration, setDuration] = useState(input.transitions[0]?.duration_minutes ?? 0);
+  const [session, setSession] = useState(input.ticket);
+  const [busy, setBusy] = useState(false);
+  const [invalid, setInvalid] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const [result, setResult] = useState<{ route: RouteResult; ticket: RouteRequest["ticket"] }>();
+  async function run() {
+    if (busy) return;
+    setInvalid(false);
+    if (input.transitions.length > 0 && (!Number.isInteger(duration) || duration < 0 || duration > 1440) ||
+      session && (!timeIsValid(session.start_time) || !timeIsValid(session.end_time) || session.start_time >= session.end_time)) {
+      setInvalid(true); return;
+    }
+    setBusy(true); setError(undefined);
+    try {
+      const route = await api.planRoute({ ...input, ticket: session,
+        transitions: input.transitions.map((value, index) => index === edge ? { ...value, duration_minutes: duration } : value) });
+      setResult({ route, ticket: session });
+    } catch (err) { setError(err); }
+    finally { setBusy(false); }
+  }
+  return <div className="stack">
+    {input.transitions.length > 0 && <><label>{t("Переход", "Өту", "Transfer")} <select value={edge} disabled={busy} onChange={e => {
+      const index = Number(e.target.value); setEdge(index); setDuration(input.transitions[index].duration_minutes);
+    }}>{input.transitions.map(value => <option key={value.from_id + ":" + value.to_id} value={input.transitions.indexOf(value)}>{value.from_id} → {value.to_id}</option>)}</select></label>
+      <label>{t("Минуты", "Минут", "Minutes")} <input disabled={busy} type="number" value={Number.isNaN(duration) ? "" : duration} min="0" max="1440" onChange={e => setDuration(e.target.valueAsNumber)}/></label></>}
+    {session && <><label>{t("Начало сеанса", "Сеанстың басталуы", "Session starts")} <input disabled={busy} type="time" value={session.start_time} onChange={e => setSession({ ...session, start_time: e.target.value })}/></label>
+      <label>{t("Конец сеанса", "Сеанстың аяқталуы", "Session ends")} <input disabled={busy} type="time" value={session.end_time} onChange={e => setSession({ ...session, end_time: e.target.value })}/></label></>}
+    <button className="secondary" disabled={busy} onClick={() => void run()}>{t("Повторить расчёт C", "C есебін қайталау", "Rerun C")}</button>
+    {invalid && <p className="field-error">{t("Проверьте минуты перехода и время сеанса.", "Өту минуттары мен сеанс уақытын тексеріңіз.", "Check transfer minutes and session times.")}</p>}
+    {busy && <Loading/>}<ErrorNotice error={error}/>
+    {result && <RouteDetails result={result.route} ticket={result.ticket}/>}
   </div>;
 }

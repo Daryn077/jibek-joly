@@ -1,43 +1,43 @@
-import { Clock3, Flag, Footprints, Hourglass, Ticket } from "lucide-react";
-import type { RouteRequest, RouteResult, Ticket as ApiTicket } from "../types/api";
+import type { RouteResult, Ticket } from "../types/api";
+import { useLocale } from "../i18n";
 
-const ticketLabels = {
-  none: "Без билета", planned: "Сеанс включён", attended: "Сеанс посещён",
-  unreachable: "Сеанс недостижим", skipped: "Пропуск подтверждён",
-};
-
-export function RouteDetails({ result, request, ticket = request?.ticket }: { result: RouteResult; request?: RouteRequest; ticket?: ApiTicket | null }) {
-  const deadline = result.deadline;
-  return <section className="card route-details" aria-label="Расписание маршрута" aria-live="polite">
-    <div className="route-heading"><h2>Расписание</h2><span className={"ticket-status " + result.ticket_status}><Ticket size={14}/> {ticketLabels[result.ticket_status]}</span></div>
-    <p>{result.explanation}</p>
-    {result.ticket_status === "unreachable" && <div className="notice error ticket-notice">
-      <strong>Обязательный сеанс недостижим</strong>
-      {result.earliest_ticket_arrival && <span>Самое раннее прибытие — {result.earliest_ticket_arrival}.</span>}
-      {result.lateness_minutes > 0 && <span>Опоздание — {result.lateness_minutes} мин. Проверьте более ранний старт или более близкую точку отправления.</span>}
-      {!result.lateness_minutes && result.earliest_ticket_arrival && <span>Сверьте длительность сеанса, часы площадки и дедлайн {deadline}.</span>}
-      {ticket && <span>Сеанс {ticket.start_time}–{ticket.end_time}. Условия билета можно изменить перед новым расчётом.</span>}
-    </div>}
-    {result.full_route_deficit_minutes != null && <p className="notice">Для более полного маршрута нужно ещё {result.full_route_deficit_minutes} мин.</p>}
-    <dl className="stats">
-      <div><dt><Flag size={16}/> Финиш</dt><dd>{result.finish_time}</dd></div>
-      <div><dt><Clock3 size={16}/> Затрачено</dt><dd>{result.total_minutes} мин</dd></div>
-      <div><dt><Footprints size={16}/> Переходы</dt><dd>{result.travel_minutes} мин</dd></div>
-      <div><dt><Hourglass size={16}/> Ожидание</dt><dd>{result.waiting_minutes} мин</dd></div>
-      <div><dt>Визиты по интересам</dt><dd>{result.additional_visits_count}</dd></div>
-      <div><dt>Запас до {deadline}</dt><dd>{result.remaining_minutes >= 0 ? result.remaining_minutes + " мин" : "Опоздание " + -result.remaining_minutes + " мин"}</dd></div>
+export function RouteDetails({ result, ticket, sample }: { result: RouteResult; ticket?: Ticket | null; sample?: boolean }) {
+  const { t, name } = useLocale();
+  const minutes = t("мин", "мин", "min");
+  const tickets = {
+    none: t("Без билета", "Билетсіз", "No ticket"),
+    planned: t("Включён", "Енгізілді", "Included"),
+    attended: t("Посещён", "Қатысты", "Attended"),
+    unreachable: t("Недостижим", "Жету мүмкін емес", "Unreachable"),
+    skipped: t("Пропущен с согласия", "Келісіммен өткізіп жіберілді", "Skipped with consent"),
+  };
+  return <div className="stack">
+    {sample && <p className="notice">{t("Демонстрационный режим · пример из API-контракта", "Демонстрациялық режим · API келісімшартындағы мысал", "Demo mode · example from the API contract")}</p>}
+    {result.status === "ok" ? <p className="route-order">{result.route_ids.join(" → ")}</p> :
+      <p className="notice">{result.status === "ticket_unreachable" ? tickets.unreachable : t("Подходящий маршрут не найден", "Сәйкес бағыт табылмады", "No feasible route")}</p>}
+    {result.explanation && !sample && <p>{result.explanation}</p>}
+    <dl className="metrics">
+      <div><dt>{t("Финиш", "Аяқталуы", "Finish")}</dt><dd>{result.finish_time}</dd></div>
+      <div><dt>{t("Всего", "Барлығы", "Total")}</dt><dd>{result.total_minutes} {minutes}</dd></div>
+      <div><dt>{t("Запас до", "Уақыт қоры", "Time left until")} {result.deadline}</dt><dd>{result.remaining_minutes} {minutes}</dd></div>
+      <div><dt>{t("Билет", "Билет", "Ticket")}</dt><dd>{tickets[result.ticket_status]}</dd></div>
     </dl>
-    {result.route.length > 0 && <ol className="timeline travel-timeline">{result.route.map((stop, index) => <li key={stop.place_id}>
-      <span className={stop.is_ticket ? "stop ticket" : "stop"}>{stop.is_ticket ? <Ticket size={17}/> : index + 1}</span>
-      <div>
-        <div className="timeline-badges"><span><Footprints size={13}/> {stop.travel_minutes} мин · прибытие {stop.arrival_time}</span>
-          {stop.waiting_minutes > 0 && <span className="waiting"><Hourglass size={13}/> Ожидание {stop.waiting_minutes} мин</span>}</div>
-        <h3>{stop.place_name}</h3><p>{stop.visit_start}–{stop.visit_end} · {stop.visit_minutes} мин{stop.is_ticket && " · Обязательный сеанс"}</p>
-      </div>
-    </li>)}</ol>}
-    {result.excluded_places.length > 0 && <details className="excluded" open={result.status === "ticket_unreachable" || undefined}>
-      <summary>Исключённые площадки ({result.excluded_places.length})</summary><ul>
-        {result.excluded_places.map(place => <li key={place.place_id}><strong>{place.place_name}</strong> — {place.message}
-          {typeof place.details.possible_end === "string" && <> Возможный финиш {place.details.possible_end}.</>}</li>)}</ul></details>}
-  </section>;
+    {result.full_route_deficit_minutes != null && <p className="notice">
+      {t("Для дополнительных визитов не хватает", "Қосымша сапарларға жетіспейді", "Additional visits need")} {result.full_route_deficit_minutes} {minutes}.</p>}
+    {result.ticket_status === "unreachable" && <div className="notice error">
+      {result.earliest_ticket_arrival && <p>{t("Раннее прибытие", "Ең ерте келу", "Earliest arrival")} {result.earliest_ticket_arrival}</p>}
+      {ticket && <p>{t("Начало сеанса", "Сеанстың басталуы", "Session starts")} {ticket.start_time}</p>}
+      {result.lateness_minutes > 0 && <p>{t("Опоздание", "Кешігу", "Late by")} {result.lateness_minutes} {minutes}</p>}
+    </div>}
+    {result.route.length > 0 && <ol className="schedule">{result.route.map((stop, index) =>
+      <li key={stop.place_id}><strong>{index + 1}. {name(stop.place_id, stop.place_name)}</strong>
+        {stop.is_ticket && <span className="ticket-label">{t("Обязательный сеанс", "Міндетті сеанс", "Required session")}</span>}
+        <p>{t("Переход", "Өту", "Transfer")} {stop.travel_minutes} {minutes} · {t("Прибытие", "Келу", "Arrival")} {stop.arrival_time} · {t("Ожидание", "Күту", "Wait")} {stop.waiting_minutes} {minutes}</p>
+        <p>{t("Посещение", "Сапар", "Visit")} <strong>{stop.visit_start}–{stop.visit_end}</strong> · {stop.visit_minutes} {minutes}</p>
+      </li>)}</ol>}
+    {result.excluded_places.length > 0 && <section><h3>{t("Исключённые площадки", "Бағытқа кірмеген орындар", "Excluded venues")}</h3>
+      <ul className="line-list">{result.excluded_places.map(place => <li key={place.place_id}><strong>{name(place.place_id, place.place_name)}</strong>
+        <p>{sample ? t("Интерес площадки не совпадает с выбранным.", "Орынның тақырыбы таңдалған қызығушылыққа сәйкес емес.", "The venue does not match the selected interest.") : place.message}</p></li>)}</ul>
+    </section>}
+  </div>;
 }

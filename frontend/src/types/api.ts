@@ -176,3 +176,16 @@ export interface ExperimentResults {
   runs: ExperimentRun[];
   summary: Record<string, unknown>;
 }
+
+export interface OperationEntry {
+  id: number;
+  timestamp: string;
+  operation: "plan" | "start_trip" | "complete_visit" | "replan" | "skip_ticket";
+  stream: string;
+  trip_id: string | null;
+  notes: string[];
+  input_changes: string[];
+  route_changes: string[];
+  result: Pick<RouteResult, "status" | "route_ids" | "finish_time" | "remaining_minutes" | "ticket_status" | "lateness_minutes"> & { stops: string[] };
+  explanation: string;
+}
