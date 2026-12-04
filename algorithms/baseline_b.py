@@ -1,16 +1,10 @@
-"""Алгоритм B — Earliest Finish / Greedy (базовый, для эксперимента).
-
-TODO (участник №3):
-* на каждом шаге выбирает допустимую площадку с самым ранним visit_end,
-  при равенстве — с меньшим ID;
-* перед билетом проверяет, что после очередного визита пользователь успевает
-  напрямую на сеанс.
-"""
+"""Алгоритм B — Earliest Finish / Greedy (базовый, для эксперимента). Реализация — algorithms/algorithms/planner.py."""
 
 from __future__ import annotations
 
+from .engine_adapter import run
 from .models import RouteRequest, RouteResult
 
 
 def plan_baseline_b(request: RouteRequest) -> RouteResult:
-    raise NotImplementedError("TODO участник №3: алгоритм B (Greedy) ещё не реализован")
+    return run(request, "B")

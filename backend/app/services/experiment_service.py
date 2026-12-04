@@ -9,7 +9,7 @@ from ..config import settings
 from ..core.exceptions import NotFoundError
 from ..schemas.responses import ExperimentResultsResponse
 
-RESULTS_FILE = "results.json"
+RESULTS_FILE = "experiments.json"  # создаётся python -m experiments.run
 
 
 def get_results(results_dir: Path | None = None) -> ExperimentResultsResponse:
@@ -24,5 +24,5 @@ def get_results(results_dir: Path | None = None) -> ExperimentResultsResponse:
     return ExperimentResultsResponse(
         source_file=path.name,
         runs=data.get("runs", []),
-        summary=data.get("summary", {}),
+        summary={**data.get("summary", {}), "baseline_runs": data.get("baseline_runs", []), "note": data.get("note", "")},
     )

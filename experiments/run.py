@@ -1,31 +1,23 @@
-"""Запуск эксперимента: python -m experiments.run
+"""Запуск сравнительного эксперимента из корня репозитория: python -m experiments.run
 
-TODO (участник №3):
-  1. scenarios = build_scenarios()                      # 12 сценариев
-  2. для каждого сценария: calculate_reference(...)     # эталон
-  3. для каждого алгоритма A, B, C: замер time.perf_counter(), build_run_row(...)
-  4. сохранить experiments/results/results.csv и results.json ({"runs": [...], "summary": {...}})
+Реализация — участник №3: algorithms/algorithms/experiments.py
+(4 карты × 3 варианта = 12 сценариев, алгоритмы A/B/C = 36 прогонов + базовые сравнения,
+каждый прогон сверяется с независимым эталоном algorithms/algorithms/reference.py).
 
-Файлы результатов создаются только этим скриптом по итогам реальных вычислений.
+Результаты: algorithms/algorithms/results/experiments.json, experiments.csv, control_schedules.json.
+Их отдаёт GET /api/v1/experiments/results.
 """
 
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+from algorithms.algorithms.experiments import run
 
 
 def main() -> int:
-    try:
-        from .scenarios import build_scenarios
-
-        build_scenarios()
-    except NotImplementedError as exc:
-        print(f"Эксперимент ещё не реализован: {exc}", file=sys.stderr)
-        return 2
-    raise NotImplementedError("TODO участник №3: прогоны и сохранение результатов")
+    run()
+    return 0
 
 
 if __name__ == "__main__":

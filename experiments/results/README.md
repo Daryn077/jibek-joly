@@ -1,9 +1,6 @@
 # Результаты эксперимента
 
-Здесь появятся `results.csv` и `results.json` — **только** после реального запуска:
+Фактические результаты лежат в `algorithms/algorithms/results/` (участник №3):
+`experiments.json`, `experiments.csv`, `control_schedules.json`.
 
-```
-python -m experiments.run
-```
-
-Не создавать и не редактировать эти файлы вручную. Формат строки — `experiments/metrics.py::RUN_FIELDS`.
+Повторный запуск из корня репозитория: `python -m experiments.run`.

@@ -20,7 +20,7 @@ class Settings:
     api_prefix: str = "/api/v1"
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("JIBEK_DATA_DIR", REPO_ROOT / "data")))
     results_dir: Path = field(
-        default_factory=lambda: Path(os.getenv("JIBEK_RESULTS_DIR", REPO_ROOT / "experiments" / "results"))
+        default_factory=lambda: Path(os.getenv("JIBEK_RESULTS_DIR", REPO_ROOT / "algorithms" / "algorithms" / "results"))
     )
     cors_origins: list[str] = field(
         default_factory=lambda: _split(

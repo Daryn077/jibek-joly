@@ -9,10 +9,9 @@ from __future__ import annotations
 from algorithms import plan_route
 from algorithms.models import ExclusionReason, RouteStatus
 
-from ._helpers import pending_engine, schedule
+from ._helpers import schedule
 
 
-@pending_engine
 def test_scenario_1_basic_route(make_request):
     res = plan_route(make_request(start_time="10:00", interest="music", budget_minutes=60))
     assert res.status == RouteStatus.OK
@@ -25,7 +24,6 @@ def test_scenario_1_basic_route(make_request):
     assert res.finish_time == "10:55" and res.deadline == "11:00"
 
 
-@pending_engine
 def test_scenario_2_reduced_budget(make_request):
     res = plan_route(make_request(budget_minutes=40))
     assert res.route_ids == ["C"]
@@ -35,7 +33,6 @@ def test_scenario_2_reduced_budget(make_request):
     assert reasons["A"] == ExclusionReason.BUDGET_EXCEEDED
 
 
-@pending_engine
 def test_scenario_3_late_start(make_request):
     res = plan_route(make_request(start_time="10:35", budget_minutes=60))
     assert res.route_ids == ["A"]
@@ -44,7 +41,6 @@ def test_scenario_3_late_start(make_request):
     assert reasons["C"] == ExclusionReason.CLOSES_BEFORE_VISIT_END
 
 
-@pending_engine
 def test_non_matching_places_are_excluded_with_reason(make_request):
     res = plan_route(make_request())
     reasons = {e.place_id: e.reason for e in res.excluded_places}
@@ -52,7 +48,6 @@ def test_non_matching_places_are_excluded_with_reason(make_request):
     assert reasons["D"] == ExclusionReason.NOT_MATCHING_INTEREST
 
 
-@pending_engine
 def test_unavailable_place(default_map, make_request):
     places = [p.model_dump() for p in default_map.places]
     next(p for p in places if p["id"] == "C")["available"] = False
@@ -61,7 +56,6 @@ def test_unavailable_place(default_map, make_request):
     assert {e.place_id: e.reason for e in res.excluded_places}["C"] == ExclusionReason.UNAVAILABLE
 
 
-@pending_engine
 def test_visit_may_end_exactly_at_closing(default_map, make_request):
     # C: 10:00–10:45, 15 мин. Старт 10:20 -> прибытие 10:30, визит 10:30–10:45 ровно до закрытия.
     res = plan_route(make_request(start_time="10:20", budget_minutes=25))
@@ -69,7 +63,6 @@ def test_visit_may_end_exactly_at_closing(default_map, make_request):
     assert res.route[0].visit_end == "10:45"
 
 
-@pending_engine
 def test_waiting_for_opening(make_request):
     # Интерес «история»: D открывается в 11:00, прибытие в 10:10 -> ожидание 50 мин.
     res = plan_route(make_request(interest="history", budget_minutes=120))
@@ -78,14 +71,12 @@ def test_waiting_for_opening(make_request):
     assert (stop.arrival_time, stop.visit_start, stop.waiting_minutes) == ("10:10", "11:00", 50)
 
 
-@pending_engine
 def test_no_places_for_interest(make_request):
     res = plan_route(make_request(interest="cinema"))
     assert res.route == []
     assert res.explanation
 
 
-@pending_engine
 def test_no_feasible_route(make_request):
     # Бюджет 15 мин: ни один визит по музыке не помещается.
     res = plan_route(make_request(budget_minutes=15))
@@ -93,7 +84,6 @@ def test_no_feasible_route(make_request):
     assert res.route == []
 
 
-@pending_engine
 def test_directed_transition_change_affects_result(default_map, make_request):
     # C->A = 30 мин: A начнётся в 10:55 и не уложится в 60-минутный бюджет.
     transitions = [t.model_dump() for t in default_map.transitions]
@@ -102,7 +92,6 @@ def test_directed_transition_change_affects_result(default_map, make_request):
     assert res.route_ids != ["C", "A"]
 
 
-@pending_engine
 def test_input_request_is_not_mutated(make_request):
     req = make_request()
     before = req.model_dump()

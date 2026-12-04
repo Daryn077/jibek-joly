@@ -1,8 +1,7 @@
 """HTTP API прогулки.
 
 1. Тесты с подставным движком (FakeEngine): коды ответов, формат ошибок, связка эндпоинтов.
-2. Сквозные тесты на настоящем движке (контрольные сценарии 4, 5, 8) — xfail(strict),
-   пока алгоритм не реализован. Когда пройдут — снять маркер.
+2. Сквозные тесты на настоящем движке (контрольные сценарии 4, 5, 8).
 """
 
 from __future__ import annotations
@@ -151,7 +150,6 @@ def test_engine_not_ready_is_501_without_state_change(fake_client, default_map):
 # --------------------------------------------- сквозные: настоящий алгоритм
 
 
-@pytest.mark.xfail(strict=True, reason="алгоритм ещё не реализован (501)")
 def test_scenario_4_via_api(client, default_map):
     r = client.post("/api/v1/trips", json={"request": request_payload(default_map)})
     assert r.status_code == 201
@@ -165,7 +163,6 @@ def test_scenario_4_via_api(client, default_map):
     assert trip["deadline"] == "11:00"
 
 
-@pytest.mark.xfail(strict=True, reason="алгоритм ещё не реализован (501)")
 def test_scenario_5_via_api(client, default_map):
     trip_id = client.post("/api/v1/trips", json={"request": request_payload(default_map)}).json()["id"]
     r = client.post(f"/api/v1/trips/{trip_id}/complete-visit", json={"place_id": "C", "actual_end_time": "10:31"})
@@ -175,7 +172,6 @@ def test_scenario_5_via_api(client, default_map):
     assert trip["trip_status"] == "finished"
 
 
-@pytest.mark.xfail(strict=True, reason="алгоритм ещё не реализован (501)")
 def test_scenario_8_via_api(client, ticket_map):
     trip_id = client.post("/api/v1/trips", json={"request": request_payload(ticket_map)}).json()["id"]
     r = client.post(f"/api/v1/trips/{trip_id}/complete-visit", json={"place_id": "C", "actual_end_time": "10:26"})

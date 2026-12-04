@@ -31,17 +31,6 @@ def test_missing_transition_rejected(client, default_map):
     assert "transitions" in [f["field"] for f in r.json()["error"]["fields"]]
 
 
-def test_plan_reports_not_implemented_honestly(client, default_map):
-    """Пока алгоритм C не подключён, API честно отвечает 501, а не выдуманным маршрутом.
-    Удалить этот тест, когда plan_route будет реализован (его заменит тест ниже)."""
-    r = client.post("/api/v1/routes/plan", json=request_payload(default_map))
-    if r.status_code == 501:
-        assert r.json()["error"]["code"] == "NOT_IMPLEMENTED"
-    else:
-        pytest.skip("plan_route уже реализован — удалите этот тест")
-
-
-@pytest.mark.xfail(strict=True, reason="алгоритм C ещё не реализован (501)")
 def test_plan_scenario_1_via_api(client, default_map):
     r = client.post("/api/v1/routes/plan", json=request_payload(default_map))
     assert r.status_code == 200

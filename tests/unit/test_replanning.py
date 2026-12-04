@@ -5,10 +5,9 @@ from __future__ import annotations
 from algorithms import replan_route
 from algorithms.models import ExclusionReason, RouteStatus, TicketStatus
 
-from ._helpers import pending_engine, schedule, trip_after_visit
+from ._helpers import schedule, trip_after_visit
 
 
-@pending_engine
 def test_scenario_4_delay_still_fits(make_request):
     req = make_request(budget_minutes=60)
     trip = trip_after_visit(req, "C", "10:10", "10:10", "10:29")
@@ -18,7 +17,6 @@ def test_scenario_4_delay_still_fits(make_request):
     assert res.deadline == "11:00"
 
 
-@pending_engine
 def test_scenario_5_delay_breaks_budget(make_request):
     req = make_request(budget_minutes=60)
     trip = trip_after_visit(req, "C", "10:10", "10:10", "10:31")
@@ -32,7 +30,6 @@ def test_scenario_5_delay_breaks_budget(make_request):
     assert trip.visited_place_ids == ["C"]  # история не тронута
 
 
-@pending_engine
 def test_scenario_8_ticket_lateness_waits_for_consent(ticket_map, make_request):
     req = make_request(ticket_map, budget_minutes=95)
     trip = trip_after_visit(req, "C", "10:10", "10:10", "10:26")
@@ -44,7 +41,6 @@ def test_scenario_8_ticket_lateness_waits_for_consent(ticket_map, make_request):
     assert res.route == []  # без согласия маршрут без билета не строится
 
 
-@pending_engine
 def test_scenario_8_after_consent(ticket_map, make_request):
     req = make_request(ticket_map, budget_minutes=95)
     trip = trip_after_visit(req, "C", "10:10", "10:10", "10:26", ticket_skip_confirmed=True)
@@ -54,7 +50,6 @@ def test_scenario_8_after_consent(ticket_map, make_request):
     assert res.ticket_status == TicketStatus.SKIPPED
 
 
-@pending_engine
 def test_completed_place_never_revisited(make_request):
     req = make_request(budget_minutes=120)
     trip = trip_after_visit(req, "C", "10:10", "10:10", "10:25")

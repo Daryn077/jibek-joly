@@ -5,10 +5,9 @@ from __future__ import annotations
 from algorithms import plan_route
 from algorithms.models import TicketStatus
 
-from ._helpers import pending_engine, schedule
+from ._helpers import schedule
 
 
-@pending_engine
 def test_scenario_6_ticket_budget_95(ticket_map, make_request):
     res = plan_route(make_request(ticket_map, budget_minutes=95))
     assert res.route_ids == ["C", "B", "A"]
@@ -25,7 +24,6 @@ def test_scenario_6_ticket_budget_95(ticket_map, make_request):
     assert res.ticket_status == TicketStatus.PLANNED
 
 
-@pending_engine
 def test_scenario_7_ticket_budget_90(ticket_map, make_request):
     res = plan_route(make_request(ticket_map, budget_minutes=90))
     assert res.route_ids == ["C", "B"]
@@ -33,7 +31,6 @@ def test_scenario_7_ticket_budget_90(ticket_map, make_request):
     assert res.full_route_deficit_minutes == 5
 
 
-@pending_engine
 def test_arrival_exactly_at_ticket_start(ticket_map, make_request):
     # C->B = 15: выход из C в 10:25 -> прибытие в B ровно в 10:40, без ожидания.
     res = plan_route(make_request(ticket_map, budget_minutes=95))
@@ -41,7 +38,6 @@ def test_arrival_exactly_at_ticket_start(ticket_map, make_request):
     assert (b.arrival_time, b.visit_start, b.waiting_minutes) == ("10:40", "10:40", 0)
 
 
-@pending_engine
 def test_ticket_place_not_visited_twice(ticket_map, make_request):
     res = plan_route(make_request(ticket_map, interest="crafts", budget_minutes=95))
     assert res.route_ids.count("B") == 1
