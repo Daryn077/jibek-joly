@@ -14,14 +14,14 @@ from backend.app.repositories.trip_repository import InMemoryTripRepository
 from backend.app.schemas.requests import CompleteVisitRequest, ReplanRequest
 from backend.app.services.trip_service import TripService
 
-from .fake_engine import FakeEngine, result, stop
+from .fake_engine import FakeEngine, accept_any, result, stop
 
 PLAN_C_A = result(stop("C", "10:10", "10:10", "10:25", travel=10), stop("A", "10:30", "10:30", "10:55"))
 
 
 def make_service(engine: FakeEngine) -> tuple[TripService, InMemoryTripRepository]:
     repo = InMemoryTripRepository()
-    service = TripService(repo, planner=engine.plan, replanner=engine.replan, id_factory=lambda: "t1")
+    service = TripService(repo, planner=engine.plan, replanner=engine.replan, id_factory=lambda: "t1", checker=accept_any)
     return service, repo
 
 
@@ -77,7 +77,7 @@ def test_engine_not_implemented_on_start_saves_nothing(make_request):
         raise NotImplementedError("TODO")
 
     repo = InMemoryTripRepository()
-    service = TripService(repo, planner=broken, replanner=broken, id_factory=lambda: "t1")
+    service = TripService(repo, planner=broken, replanner=broken, id_factory=lambda: "t1", checker=accept_any)
     with pytest.raises(NotImplementedError):
         service.start_trip(make_request())
     assert repo.get("t1") is None

@@ -32,12 +32,14 @@ from algorithms.models import (
 from algorithms.time_utils import format_hhmm, parse_hhmm
 
 from ..core.exceptions import ConflictError, DomainValidationError, NotFoundError
+from ..core.route_guard import RouteContext, context_for_plan, ensure_valid_result
 from ..core.validation import merge_request, validate_complete_visit
 from ..repositories.trip_repository import TripRecord, TripRepository
 from ..schemas.requests import CompleteVisitRequest, ReplanRequest
 
 Planner = Callable[[RouteRequest], RouteResult]
 Replanner = Callable[[RouteRequest, TripState], RouteResult]
+ResultChecker = Callable[[RouteRequest, RouteResult, RouteContext], RouteResult]
 
 
 def _default_planner(request: RouteRequest) -> RouteResult:
@@ -70,11 +72,14 @@ class TripService:
         planner: Planner | None = None,
         replanner: Replanner | None = None,
         id_factory: Callable[[], str] | None = None,
+        checker: ResultChecker | None = None,
     ):
         self.repository = repository
         self.planner = planner or _default_planner
         self.replanner = replanner or _default_replanner
         self.id_factory = id_factory or (lambda: uuid.uuid4().hex)
+        # Проверка ответа движка (core/route_guard.py). В тестах логики можно подменить.
+        self.checker = checker or ensure_valid_result
         # Одна блокировка на сервис: чтение-изменение-запись прогулки не перемежаются.
         self._lock = RLock()
 
@@ -95,9 +100,22 @@ class TripService:
             }
         )
 
+    @staticmethod
+    def _context_for(state: TripState, request: RouteRequest) -> RouteContext:
+        ticket_attended = any(v.is_ticket for v in state.completed_visits)
+        return RouteContext(
+            start_place_id=state.current_place_id,
+            start_time=state.current_time,
+            trip_start_time=state.initial_request.start_time,
+            deadline=state.deadline,
+            visited_place_ids=list(state.visited_place_ids),
+            ticket_required=request.ticket is not None and not ticket_attended and not state.ticket_skip_confirmed,
+        )
+
     def _replan_and_save(self, state: TripState, request: RouteRequest) -> TripState:
-        """Пересчитать продолжение и сохранить. Если движок бросил исключение — ничего не сохраняется."""
-        route = self.replanner(request, state)
+        """Пересчитать продолжение, проверить и сохранить.
+        Если движок бросил исключение или вернул некорректный маршрут — ничего не сохраняется."""
+        route = self.checker(request, self.replanner(request, state), self._context_for(state, request))
         new_state = self._apply_route(state, route)
         self.repository.save(TripRecord(state=new_state, current_request=request))
         return new_state
@@ -105,7 +123,7 @@ class TripService:
     # --------------------------------------------------------------- use cases
 
     def start_trip(self, request: RouteRequest) -> TripState:
-        route = self.planner(request)
+        route = self.checker(request, self.planner(request), context_for_plan(request))
         deadline = format_hhmm(parse_hhmm(request.start_time) + request.budget_minutes)
         state = TripState(
             id=self.id_factory(),

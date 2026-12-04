@@ -46,3 +46,9 @@ class FakeEngine:
         if isinstance(nxt, Exception):
             raise nxt
         return nxt
+
+
+def accept_any(request, result, ctx):
+    """Проверка ответа отключена: тесты логики прогулки используют упрощённые
+    маршруты FakeEngine. Сама проверка тестируется в test_route_guard.py."""
+    return result

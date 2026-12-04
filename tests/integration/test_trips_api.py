@@ -15,7 +15,7 @@ from backend.app.repositories.trip_repository import InMemoryTripRepository
 from backend.app.services.trip_service import TripService
 from tests.conftest import request_payload
 
-from .fake_engine import FakeEngine, result, stop
+from .fake_engine import FakeEngine, accept_any, result, stop
 
 PLAN_C_A = result(stop("C", "10:10", "10:10", "10:25", travel=10), stop("A", "10:30", "10:30", "10:55"))
 
@@ -26,7 +26,7 @@ def fake_client(client):
 
     def use(engine: FakeEngine):
         service = TripService(InMemoryTripRepository(), planner=engine.plan, replanner=engine.replan,
-                              id_factory=lambda: "t1")
+                              id_factory=lambda: "t1", checker=accept_any)
         client.app.dependency_overrides[get_trip_service] = lambda: service
         return client
 
