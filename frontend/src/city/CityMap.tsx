@@ -3,15 +3,16 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { LocateFixed, MapPin } from "lucide-react";
 import { DistrictMap } from "../components/DistrictMap";
-import { ErrorNotice, Loading } from "../components/Shared";
-import { errorMessage } from "../state";
+import { ErrorNotice } from "../components/Shared";
+
 import type { RouteResult, Ticket } from "../types/api";
-import { categories, countryCenter, pedestrianGeometry, tileUrl, type City, type Point, type Venue } from "./geo";
-import { toApiPlace } from "./model";
+import { categories, countryCenter, tileUrl, validPoint, type City, type Point, type Venue } from "./geo";
+
 
 interface Props {
   city?: City; start?: Point; venues: Venue[]; picked?: string[]; ticket?: Ticket | null;
   result?: RouteResult; currentId?: string; visited?: string[]; unavailableIds?: string[]; showLocation?: boolean;
+  geometry?: Point[] | null; mock?: boolean;
   selectStart?: (point: Point) => void; toggleVenue?: (id: string) => void;
 }
 const latLng = (p: Point): L.LatLngTuple => [p.lat, p.lon];
@@ -40,9 +41,9 @@ function symbol(text: string, style: string) {
     iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -17],
   });
 }
-const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a> · <a href="https://routing.openstreetmap.de/about.html">OSRM/FOSSGIS</a>';
+const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a>';
 
-export default function CityMap({ city, start, venues, picked, ticket, result, currentId, visited, unavailableIds, showLocation, selectStart, toggleVenue }: Props) {
+export default function CityMap({ city, start, venues, picked, ticket, result, currentId, visited, unavailableIds, showLocation, geometry, mock, selectStart, toggleVenue }: Props) {
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -55,17 +56,14 @@ export default function CityMap({ city, start, venues, picked, ticket, result, c
   const [tileFault, setTileFault] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [geometry, setGeometry] = useState<{ key: string; line?: [number, number][]; error?: string }>();
-  const origin = venues.find(p => p.id === currentId) ?? start;
   const stops = result?.route ?? [];
-  const path = origin && stops.length ? [origin, ...stops.flatMap(s => {
-    const venue = venues.find(p => p.id === s.place_id);
-    return venue ? [venue] : [];
-  })] : [];
-  const pathKey = JSON.stringify(path.map(({ lat, lon }) => ({ lat, lon })));
-  const walk = useMemo(() => JSON.parse(pathKey) as Point[], [pathKey]);
-  const shape = geometry?.key === pathKey ? geometry : undefined;
-  const line = shape?.line;
+  const line = useMemo(() => geometry && geometry.length > 1 && geometry.every(validPoint) ? geometry.map(latLng) : undefined, [geometry]);
+  const stopPoints = [
+    ...(start ? [start] : []),
+    ...stops.flatMap(stop => venues.filter(venue => venue.id === stop.place_id)),
+  ];
+  const pathKey = JSON.stringify({ points: stopPoints.map(latLng), line });
+  const missingGeometry = stops.length > 0 && !line;
 
   useEffect(() => { allowPick.current = selectStart; }, [selectStart]);
   useEffect(() => {
@@ -97,14 +95,6 @@ export default function CityMap({ city, start, venues, picked, ticket, result, c
       lastView.current = "";
     };
   }, [fallback, retry]);
-
-  useEffect(() => {
-    if (walk.length < 2) return;
-    let active = true;
-    pedestrianGeometry(walk).then(line => { if (active) setGeometry({ key: pathKey, line }); })
-      .catch(error => { if (active) setGeometry({ key: pathKey, error: errorMessage(error) }); });
-    return () => { active = false; };
-  }, [pathKey, walk, retry]);
 
   useEffect(() => {
     const instance = map.current;
@@ -162,11 +152,11 @@ export default function CityMap({ city, start, venues, picked, ticket, result, c
     const signature = (city ? city.id + ":" + city.lat + ":" + city.lon : "country") + (result ? pathKey + Boolean(line) : "");
     if (signature !== lastView.current) {
       if (line?.length) instance.fitBounds(L.latLngBounds(line), { padding: [32, 32], maxZoom: 16, animate: false });
-      else if (walk.length > 1) instance.fitBounds(L.latLngBounds(walk.map(latLng)), { padding: [32, 32], maxZoom: 16, animate: false });
+      else if (stopPoints.length > 1) instance.fitBounds(L.latLngBounds(stopPoints.map(latLng)), { padding: [32, 32], maxZoom: 16, animate: false });
       else instance.setView(latLng(city ?? countryCenter), city ? 13 : 5, { animate: false });
       lastView.current = signature;
     }
-  }, [city, start, venues, picked, ticket, result, stops, visited, currentId, fallback, retry, line, pathKey, walk, toggleVenue, gps, unavailableIds]);
+  }, [city, start, venues, picked, ticket, result, stops, visited, currentId, fallback, retry, line, pathKey, stopPoints, toggleVenue, gps, unavailableIds]);
 
   function locate() {
     if (!navigator.geolocation) return;
@@ -192,23 +182,23 @@ export default function CityMap({ city, start, venues, picked, ticket, result, c
     </div>
     {fallback ? <DistrictMap start={{ id: "S", name: "Старт", x: 80, y: 220 }}
       request={{ start_place_id: "S", interest: "city_candidate", start_time: "00:00", budget_minutes: 1, transitions: [],
-        places: schematicVenues.map((v, i) => ({ ...toApiPlace(v, true), available: !unavailableIds?.includes(v.id), x: 235 + (i % 3) * 175, y: 105 + Math.floor(i / 3) * 125 })), ticket: ticket ?? null }}
+        places: schematicVenues.map((v, i) => ({ id: v.id, name: v.name, tags: v.tags, description: v.description, opening_time: v.opens, closing_time: v.closes, visit_duration: v.duration ?? 0, available: !unavailableIds?.includes(v.id), x: 235 + (i % 3) * 175, y: 105 + Math.floor(i / 3) * 125 })), ticket: ticket ?? null }}
       result={result} current={currentId} visited={visited}/>
       : <div className={"geo-map" + (picking ? " choosing" : "")} ref={node} role="region" aria-label="Интерактивная карта OpenStreetMap"/>}
     <div className="geo-caption">
       {tileFault && !fallback && <ErrorNotice>Фон OpenStreetMap загрузился не полностью. Маркеры доступны, можно открыть схему остановок.</ErrorNotice>}
       {locationError && <ErrorNotice>{locationError}</ErrorNotice>}
-      {!fallback && walk.length > 1 && !shape && <Loading>Загружаем пешеходный путь…</Loading>}
-      {!fallback && shape?.error && <ErrorNotice>{shape.error} Расписание доступно отдельно.</ErrorNotice>}
+      {!fallback && missingGeometry && <p className="notice">API не передал геометрию. На карте доступны остановки маршрута.</p>}
+      {mock && result && <p className="notice">Mock · Линия маршрута и время переходов условные.</p>}
       <div className="actions">
-        {(shape?.error || tileFault || fallback) && <button className="text-link" type="button" onClick={() => {
+        {(missingGeometry || tileFault || fallback) && <button className="text-link" type="button" onClick={() => {
           selecting.current = false; setPicking(false); setFallback(!fallback);
         }}>{fallback ? "Вернуться к OpenStreetMap" : "Открыть схему остановок"}</button>}
-        {(shape?.error || tileFault) && <button className="text-link" type="button" onClick={() => {
-          setTileFault(false); setGeometry(undefined); setRetry(n => n + 1);
+        {tileFault && <button className="text-link" type="button" onClick={() => {
+          setTileFault(false); setRetry(n => n + 1);
         }}>Повторить загрузку карты</button>}
       </div>
-      <p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a> · <a href="https://routing.openstreetmap.de/about.html">Пешком по данным OSRM/FOSSGIS</a></p>
+      <p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a></p>
     </div>
   </section>;
 }

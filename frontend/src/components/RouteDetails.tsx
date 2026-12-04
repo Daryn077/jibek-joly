@@ -1,13 +1,12 @@
 import { Clock3, Flag, Footprints, Hourglass, Ticket } from "lucide-react";
-import type { RouteRequest, RouteResult } from "../types/api";
+import type { RouteRequest, RouteResult, Ticket as ApiTicket } from "../types/api";
 
 const ticketLabels = {
   none: "Без билета", planned: "Сеанс включён", attended: "Сеанс посещён",
   unreachable: "Сеанс недостижим", skipped: "Пропуск подтверждён",
 };
 
-export function RouteDetails({ result, request }: { result: RouteResult; request?: RouteRequest }) {
-  const ticket = request?.ticket;
+export function RouteDetails({ result, request, ticket = request?.ticket }: { result: RouteResult; request?: RouteRequest; ticket?: ApiTicket | null }) {
   const deadline = result.deadline;
   return <section className="card route-details" aria-label="Расписание маршрута" aria-live="polite">
     <div className="route-heading"><h2>Расписание</h2><span className={"ticket-status " + result.ticket_status}><Ticket size={14}/> {ticketLabels[result.ticket_status]}</span></div>

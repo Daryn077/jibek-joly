@@ -1,8 +1,9 @@
+import { cityGateway } from "../services/cityApi";
 import { useState, type FormEvent } from "react";
 import { Plus, Search } from "lucide-react";
 import { ErrorNotice, Loading } from "../components/Shared";
 import { errorMessage } from "../state";
-import { categories, geocode, validPoint, type Category, type City, type Point, type Venue } from "./geo";
+import { categories, validPoint, type Category, type City, type Point, type Venue } from "./geo";
 import { validSchedule } from "./model";
 
 export function AddressSearch({ city, onPick }: { city: City; onPick: (point: Point) => void }) {
@@ -13,7 +14,7 @@ export function AddressSearch({ city, onPick }: { city: City; onPick: (point: Po
   async function find() {
     if (query.trim().length < 3 || busy) return;
     setBusy(true); setError(""); setMatches(undefined);
-    try { setMatches(await geocode(query, city)); }
+    try { setMatches(await cityGateway.addresses(city.id, query.trim())); }
     catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   }

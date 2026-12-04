@@ -1,23 +1,11 @@
 import { timeIsValid } from "../state";
-import type { Place, RouteRequest } from "../types/api";
+import type { RouteRequest } from "../types/api";
 import type { City, Point, Venue } from "./geo";
 
 export const cityTripKey = "jibek-city-trip";
-export const maxCandidates = 8;
-export const candidateInterest = "city_candidate";
-
 export function validSchedule(venue: Venue) {
   return timeIsValid(venue.opens) && timeIsValid(venue.closes) && venue.opens < venue.closes &&
     venue.duration !== null && Number.isInteger(venue.duration) && venue.duration >= 1 && venue.duration <= 1440;
-}
-
-export function toApiPlace(venue: Venue, selected: boolean): Place {
-  return {
-    id: venue.id, name: venue.name, description: venue.description,
-    tags: selected ? [...venue.tags, candidateInterest] : venue.tags,
-    opening_time: venue.opens, closing_time: venue.closes, visit_duration: venue.duration ?? 0, available: true,
-    x: venue.lon, y: venue.lat,
-  };
 }
 
 export type CityTripData = { city: City; start: Point; venues: Venue[] };

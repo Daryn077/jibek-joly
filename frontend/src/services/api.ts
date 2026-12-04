@@ -44,6 +44,7 @@ function createApi(base: string, demo: boolean) {
   const post = <T>(path: string, body: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(body) });
   const pathFor = (id: string) => "/trips/" + encodeURIComponent(id);
   return {
+    request,
     health: () => request<HealthResponse>("/health"),
     getDefaultMap: () => request<MapData>("/maps/default"),
     getTicketMap: () => request<MapData>("/maps/ticket"),
@@ -61,3 +62,5 @@ function createApi(base: string, demo: boolean) {
 
 export const api = createApi(mocked ? "/api/v1" : cityBase, mocked);
 export const cityApi = createApi(cityBase, false);
+
+export const teamRequest = cityApi.request;

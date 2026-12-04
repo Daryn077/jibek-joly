@@ -1,3 +1,5 @@
+import { realCityGateway } from "../services/cityApi";
+import type { Point } from "../types/city";
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { Check, Clock3, RefreshCw, Ticket } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -23,6 +25,7 @@ export default function TripPage({ city = false }: { city?: boolean }) {
 function ActiveTrip({ id, city }: { id: string; city: boolean }) {
   const client = city ? cityApi : api;
   const [trip, setTrip] = useState<TripState>();
+  const [tripMap, setTripMap] = useState<{ trip: TripState; geometry: Point[] | null }>();
   const [error, setError] = useState("");
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,6 +40,17 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
     });
     return () => { current = false; };
   }, [client, id, attempt]);
+
+  useEffect(() => {
+    if (!city || !trip || !trip.current_route.route.length) return;
+    let active = true;
+    realCityGateway.tripGeometry(id).then(response => {
+      if (active) setTripMap({ trip, geometry: response.geometry });
+    }).catch(() => {
+      if (active) setTripMap({ trip, geometry: null });
+    });
+    return () => { active = false; };
+  }, [city, id, trip]);
 
   async function change(action: () => Promise<TripState>) {
     if (busy) return;
@@ -85,7 +99,7 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
             <h3>{visit.place_name}</h3><p>{visit.visit_start}–{visit.actual_end_time}{visit.is_ticket && " · Сеанс"}</p></div></li>)}</ol>}
       </section>
     </div>
-    <div className="stack">{geo && !geo.start && <p className="notice">Начальная точка этой прогулки недоступна в данном браузере. История и оставшиеся площадки загружены.</p>}{geo ? <Suspense fallback={<Loading/>}><CityMap showLocation unavailableIds={trip.initial_request.places.filter(p => !p.available).map(p => p.id)} city={geo.city} start={geo.start} venues={geo.venues} result={trip.current_route} ticket={trip.initial_request.ticket} currentId={trip.current_place_id} visited={trip.visited_place_ids}/></Suspense> : <DistrictMap start={start} request={trip.initial_request} result={trip.current_route} current={trip.current_place_id} visited={trip.visited_place_ids}/>}<RouteDetails result={trip.current_route} request={trip.initial_request}/></div>
+    <div className="stack">{geo && !geo.start && <p className="notice">Начальная точка этой прогулки недоступна в данном браузере. История и оставшиеся площадки загружены.</p>}{geo ? <Suspense fallback={<Loading/>}><CityMap geometry={tripMap?.trip === trip ? tripMap.geometry : undefined} showLocation unavailableIds={trip.initial_request.places.filter(p => !p.available).map(p => p.id)} city={geo.city} start={geo.start} venues={geo.venues} result={trip.current_route} ticket={trip.initial_request.ticket} currentId={trip.current_place_id} visited={trip.visited_place_ids}/></Suspense> : <DistrictMap start={start} request={trip.initial_request} result={trip.current_route} current={trip.current_place_id} visited={trip.visited_place_ids}/>}<RouteDetails result={trip.current_route} request={trip.initial_request}/></div>
   </div>;
 }
 
