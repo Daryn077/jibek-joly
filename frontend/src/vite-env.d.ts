@@ -2,9 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
-  readonly VITE_USE_MOCKS?: string;
+  readonly VITE_API_MODE?: "mock" | "real";
 }
-
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

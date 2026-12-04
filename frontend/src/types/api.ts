@@ -151,3 +151,28 @@ export interface ApiErrorBody {
   fields: ApiFieldError[];
   details: Record<string, unknown>;
 }
+
+export interface ExperimentRun {
+  scenario_id: string | number;
+  algorithm: string;
+  input_conditions: unknown;
+  expected_result: unknown;
+  actual_result: unknown;
+  ticket_reachable: boolean | null;
+  route: string[] | string;
+  additional_visits_count: number;
+  total_visits_count: number;
+  travel_minutes: number;
+  waiting_minutes: number;
+  finish_time: string;
+  remaining_minutes: number;
+  lateness_minutes: number;
+  matches_reference: boolean | null;
+  runtime_ms: number;
+}
+
+export interface ExperimentResults {
+  source_file: string;
+  runs: ExperimentRun[];
+  summary: Record<string, unknown>;
+}

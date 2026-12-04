@@ -9,7 +9,7 @@
 обязательного мероприятия по билету. IT FEST ASTANA 2026 — Co-Pilot, студенческая лига,
 Culture & TravelTech, кейс «Культурный маршрут с учетом расписания».
 
-> Статус: **этап инициализации**. Работают health check, выдача данных организаторов и валидация входа.
+> Фронтенд доступен в демо-режиме. См. [руководство фронтенда](frontend/README.md) и [журнал ИИ](frontend/AI_WORKLOG.md).
 > Алгоритмы A/B/C, режим прогулки и эксперимент — заготовки (HTTP 501 / `NotImplementedError`).
 
 ## Структура
@@ -49,12 +49,11 @@ python -m uvicorn backend.app.main:app --reload --port 8000
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Откройте http://localhost:5173 — в шапке индикатор «API v0.1.0» показывает связь с backend
-(запросы `/api` проксируются Vite на порт 8000).
+Откройте http://127.0.0.1:5173. Демо API включён по умолчанию и запускается без FastAPI. Для подключения FastAPI используйте `VITE_API_MODE=real` в `frontend/.env.local`.
 
 ### Docker (необязательно)
 

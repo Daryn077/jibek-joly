@@ -1,31 +1,99 @@
-import { Clock, MapPinned, Settings2 } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Route, Settings2 } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { api } from "../services/api";
+import { DistrictMap } from "../components/DistrictMap";
+import { ErrorNotice, Heading, Loading } from "../components/Shared";
+import { MapKindPicker } from "../components/MapKindPicker";
+import { RouteDetails } from "../components/RouteDetails";
+import { useMap } from "../hooks/useMap";
+import { errorMessage, timeIsValid, timeMinutes, toRequest, tripKey, type MapKind } from "../state";
+import type { MapData, RouteRequest, RouteResult, Ticket } from "../types/api";
 
-/**
- * Стартовый экран планировщика: три логические области из ТЗ.
- * TODO (участник №2): формы, SVG-карта, Timeline, причины исключения.
- */
+const demoTicket = { place_id: "B", start_time: "10:40", end_time: "11:00" };
 export default function PlannerPage() {
-  const panels = [
-    { title: "Настройки маршрута", icon: Settings2, text: "Время старта, бюджет, интерес, билет, редактирование площадок и переходов." },
-    { title: "Интерактивная карта", icon: MapPinned, text: "Схема S, A, B, C, D, стрелки маршрута и время переходов. Схема условная." },
-    { title: "Расписание и результаты", icon: Clock, text: "Timeline визитов, ожидание, запас времени, статус билета, исключённые площадки." },
-  ];
-  return (
-    <section>
-      <h2 className="mb-1 text-xl font-semibold text-emerald-deep">Планировщик культурного маршрута</h2>
-      <p className="mb-6 text-sm text-ink/70">
-        Каркас интерфейса. Расчёт маршрута выполняет backend (алгоритм C) — во frontend он не дублируется.
-      </p>
-      <div className="grid gap-4 lg:grid-cols-[320px_1fr_360px]">
-        {panels.map(({ title, icon: Icon, text }) => (
-          <div key={title} className="rounded-2xl border border-sand-dark bg-white/70 p-5 shadow-sm">
-            <div className="mb-2 flex items-center gap-2 font-medium text-emerald-brand">
-              <Icon size={18} className="text-gold" /> {title}
-            </div>
-            <p className="text-sm text-ink/70">{text}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  const [query, setQuery] = useSearchParams();
+  const kind = query.get("map") === "ticket" ? "ticket" : "default";
+  const data = useMap(kind);
+  return <div className="shell section">
+    <Heading category="Ваш маршрут" title="Планировщик">Выберите время, интерес и сеанс. Маршрут учтёт часы работы площадок.</Heading>
+    {data.loading && <Loading>Загружаем культурный квартал…</Loading>}
+    {data.error && <><ErrorNotice>{data.error}</ErrorNotice><button className="button secondary" onClick={data.retry}>Повторить загрузку</button></>}
+    {data.map && <Planner key={data.key} map={data.map} kind={kind} changeKind={value => setQuery(value === "ticket" ? { map: value } : {})}/>}
+  </div>;
+}
+
+function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; changeKind: (kind: MapKind) => void }) {
+  const [request, setRequest] = useState(() => toRequest(map));
+  const [ticketDraft, setTicketDraft] = useState<Ticket>(() => map.ticket ?? (map.places.some(p => p.id === "B") ? demoTicket : {
+    ...demoTicket, place_id: map.places[0].id,
+  }));
+  const [last, setLast] = useState<{ request: RouteRequest; result: RouteResult }>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState<"plan" | "trip">();
+  const navigate = useNavigate();
+  const update = (part: Partial<RouteRequest>) => setRequest(current => ({ ...current, ...part }));
+  const updateTicket = (part: Partial<Ticket>) => {
+    const updated = { ...ticketDraft, ...part };
+    setTicketDraft(updated);
+    update({ ticket: updated });
+  };
+
+  async function calculate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    if (!timeIsValid(request.start_time) || !Number.isInteger(request.budget_minutes) ||
+        request.budget_minutes < 1 || timeMinutes(request.start_time) + request.budget_minutes > 1440) {
+      setError("Укажите время и целый бюджет. Маршрут должен завершиться до конца дня.");
+      return;
+    }
+    if (request.ticket && (!timeIsValid(request.ticket.start_time) || !timeIsValid(request.ticket.end_time) ||
+        request.ticket.start_time >= request.ticket.end_time)) {
+      setError("Время окончания сеанса должно быть позже начала.");
+      return;
+    }
+    setBusy("plan");
+    try { setLast({ request, result: await api.planRoute(request) }); }
+    catch (err) { setError(errorMessage(err)); }
+    finally { setBusy(undefined); }
+  }
+
+  async function start() {
+    if (busy || !last || last.request !== request) return;
+    setBusy("trip");
+    setError("");
+    try {
+      const trip = await api.startTrip(last.request);
+      localStorage.setItem(tripKey, trip.id);
+      navigate("/trip/" + encodeURIComponent(trip.id));
+    } catch (err) { setError(errorMessage(err)); }
+    finally { setBusy(undefined); }
+  }
+
+  return <div className="planner-grid">
+    <form className="card settings" onSubmit={calculate}>
+      <h2><Settings2 size={21}/> Параметры</h2>
+      <fieldset disabled={Boolean(busy)}>
+        <MapKindPicker kind={kind} change={changeKind}/>
+        <div className="fields two"><label>Время старта<input type="time" required value={request.start_time} onChange={e => update({ start_time: e.target.value })}/></label>
+          <label>Бюджет, мин<input type="number" min="1" max="1440" step="1" required value={Number.isNaN(request.budget_minutes) ? "" : request.budget_minutes} onChange={e => update({ budget_minutes: e.target.valueAsNumber })}/></label></div>
+        <label>Интерес<select value={request.interest} onChange={e => update({ interest: e.target.value })}>{map.interests.map(i => <option key={i.id} value={i.id}>{i.label}</option>)}</select></label>
+        <label className="check"><input type="checkbox" checked={Boolean(request.ticket)} onChange={e => update({ ticket: e.target.checked ? ticketDraft : null })}/> Обязательный билет</label>
+        {request.ticket && <div className="ticket-fields"><label>Площадка сеанса<select value={ticketDraft.place_id} onChange={e => updateTicket({ place_id: e.target.value })}>{map.places.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
+          <div className="fields two"><label>Начало сеанса<input type="time" required value={ticketDraft.start_time} onChange={e => updateTicket({ start_time: e.target.value })}/></label>
+            <label>Конец сеанса<input type="time" required value={ticketDraft.end_time} onChange={e => updateTicket({ end_time: e.target.value })}/></label></div></div>}
+        <button className="button primary full" type="submit"><Route size={18}/> Построить маршрут</button>
+      </fieldset>
+      <Link className="text-link" to={"/explore?map=" + kind}>Настроить площадки и переходы <ArrowRight size={16}/></Link>
+      {busy && <Loading>{busy === "plan" ? "Строим маршрут…" : "Запускаем прогулку…"}</Loading>}
+      {error && <ErrorNotice>{error}</ErrorNotice>}
+    </form>
+    <div className="stack"><DistrictMap start={map.start_point} request={last?.request ?? request} result={last?.result}/>
+      {last && last.request !== request && <p className="notice">На карте предыдущий расчёт. Постройте маршрут с новыми параметрами.</p>}
+      {last && <RouteDetails result={last.result}/>}
+      {last?.result.status === "ok" && last.request === request &&
+        <button className="button primary start-button" disabled={Boolean(busy)} onClick={() => void start()}>Начать прогулку <ArrowRight size={18}/></button>}
+    </div>
+  </div>;
 }

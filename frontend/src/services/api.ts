@@ -1,5 +1,6 @@
 import type {
   ApiErrorBody,
+  ExperimentResults,
   HealthResponse,
   MapData,
   RouteRequest,
@@ -7,7 +8,8 @@ import type {
   TripState,
 } from "../types/api";
 
-const BASE = `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1`;
+export const mocked = import.meta.env.VITE_API_MODE !== "real";
+const BASE = `${mocked ? "" : (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "")}/api/v1`;
 
 /** Ошибка API в едином формате backend: { error: { code, message, fields, details } }. */
 export class ApiError extends Error {
@@ -15,7 +17,7 @@ export class ApiError extends Error {
   readonly body: ApiErrorBody;
 
   constructor(status: number, body: ApiErrorBody) {
-    super(body.message);
+    super([body.message, ...body.fields.map(field => field.field + " — " + field.message)].join(" "));
     this.status = status;
     this.body = body;
   }
@@ -25,13 +27,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${BASE}${path}`, {
-      headers: { "Content-Type": "application/json" },
+      headers: init?.body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
       ...init,
     });
   } catch {
     throw new ApiError(0, {
       code: "NETWORK_ERROR",
-      message: "Backend недоступен. Проверьте, что FastAPI запущен на порту 8000.",
+      message: mocked ? "Демо API недоступен. Проверьте запуск Vite." : "API недоступен. Проверьте адрес и запуск FastAPI.",
       fields: [],
       details: {},
     });
@@ -46,6 +48,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     };
     throw new ApiError(response.status, body);
   }
+  if (data === null) throw new Error("Сервер вернул ответ в неизвестном формате.");
   return data as T;
 }
 
@@ -64,6 +67,9 @@ export const api = {
       place_id: placeId,
       actual_end_time: actualEndTime,
     }),
+  getExperimentResults: () => request<ExperimentResults>("/experiments/results"),
+  replan: (id: string, changes: Partial<Pick<RouteRequest, "places" | "transitions" | "ticket">> = {}) =>
+    post<TripState>(`/trips/${encodeURIComponent(id)}/replan`, changes),
   skipTicket: (id: string) =>
     post<TripState>(`/trips/${encodeURIComponent(id)}/skip-ticket`, { confirm: true }),
 };

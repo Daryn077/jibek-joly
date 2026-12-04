@@ -1,50 +1,22 @@
-import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Footprints, Map } from "lucide-react";
-import HealthBadge from "../common/HealthBadge";
+import { Compass, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { mocked } from "../../services/api";
 
-const links = [
-  { to: "/", label: "Планировщик", icon: Map, end: true },
-  { to: "/trip", label: "Прогулка", icon: Footprints, end: false },
-  { to: "/analytics", label: "Эксперименты", icon: BarChart3, end: false },
-];
-
+const links = [["/", "Главная"], ["/planner", "Планировщик"], ["/explore", "Площадки"], ["/trip", "Моя прогулка"], ["/analytics", "Аналитика"]];
 export default function Layout() {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-emerald-brand text-white">
-        <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between gap-6">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-wide">
-              JIBEK <span className="text-gold">Joly</span>
-            </h1>
-            <p className="text-sm text-white/80">Ұлы Жібек жолы — жаңа цифрлық бағыт</p>
-          </div>
-          <nav className="flex gap-2">
-            {links.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-                    isActive ? "bg-white/15 text-gold" : "hover:bg-white/10"
-                  }`
-                }
-              >
-                <Icon size={16} /> {label}
-              </NavLink>
-            ))}
-          </nav>
-          <HealthBadge />
-        </div>
-        <div className="ornament-border" />
-      </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
-        <Outlet />
-      </main>
-      <footer className="py-4 text-center text-xs text-ink/60">
-        JIBEK Joly · IT FEST ASTANA 2026 — Co-Pilot · данные условные, карта схематическая
-      </footer>
-    </div>
-  );
+  const [menu, setMenu] = useState(false);
+  const location = useLocation();
+  return <>
+    <a className="skip-link" href="#main">К содержимому</a>
+    <header className="topbar"><div className="shell top-inner">
+      <Link to="/" className="brand" onClick={() => setMenu(false)}><span className="brand-icon"><Compass size={24}/></span><span>JIBEK <i>Joly</i></span></Link>
+      <button className="icon-button menu-toggle" aria-expanded={menu} aria-controls="main-nav" aria-label={menu ? "Закрыть меню" : "Открыть меню"} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
+      <nav id="main-nav" aria-label="Основная навигация" className={menu ? "open" : ""}>{links.map(([path, label]) =>
+        <NavLink key={path} to={path} end={path === "/"} onClick={() => { setMenu(false); window.scrollTo(0, 0); }}>{label}</NavLink>)}</nav>
+      {mocked && <span className="mode" title="Используется локальный демо API">Демо · Mock API</span>}
+    </div></header>
+    <main id="main" key={location.pathname} tabIndex={-1}><Outlet/></main>
+    <footer><div className="shell footer-inner"><Link to="/" className="brand"><Compass size={21}/> JIBEK <i>Joly</i></Link><span>IT FEST 2026 · Culture &amp; TravelTech</span></div></footer>
+  </>;
 }
