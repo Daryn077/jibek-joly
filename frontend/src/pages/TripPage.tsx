@@ -1,10 +1,11 @@
 import { realCityGateway } from "../services/cityApi";
 import type { Point } from "../types/city";
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
-import { Check, Clock3, RefreshCw, Ticket } from "lucide-react";
+import { Check, Clock3, RefreshCw } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { DistrictMap } from "../components/DistrictMap";
 import { RouteDetails } from "../components/RouteDetails";
+import { TicketDecision } from "../components/TicketDecision";
 import { Empty, ErrorNotice, Heading, Loading } from "../components/Shared";
 import { api, cityApi, ApiError } from "../services/api";
 import { errorMessage, timeIsValid, timeMinutes, tripKey } from "../state";
@@ -17,7 +18,7 @@ export default function TripPage({ city = false }: { city?: boolean }) {
   const { id } = useParams();
   const tripId = id ?? localStorage.getItem(city ? cityTripKey : tripKey);
   return <div className="shell section">
-    <Heading category={city ? "Путешествие по городу" : "Демонстрационный режим"} title="Моя прогулка">Следите за расписанием и отмечайте фактическое время выхода.</Heading>
+    <Heading category={city ? "Путешествие по городу" : "Культурный квартал"} title="Моя прогулка">Следите за расписанием и отмечайте фактическое время выхода.</Heading>
     {tripId ? <ActiveTrip key={tripId} id={tripId} city={city}/> : <Empty>Активной прогулки пока нет. <Link className="text-link" to={city ? "/city" : "/planner"}>Постройте маршрут</Link> и начните прогулку.</Empty>}
   </div>;
 }
@@ -30,7 +31,6 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [confirm, setConfirm] = useState(false);
   useEffect(() => {
     let current = true;
     client.getTrip(id).then(item => { if (current) setTrip(item); }).catch(err => {
@@ -56,7 +56,7 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
     if (busy) return;
     setBusy(true);
     setError("");
-    try { setTrip(await action()); setConfirm(false); }
+    try { setTrip(await action()); }
     catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   }
@@ -82,13 +82,7 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
         {next && trip.trip_status === "active" && <VisitForm key={next.place_id + next.visit_end} name={next.place_name}
           defaultTime={next.visit_end} minTime={next.is_ticket ? next.visit_end : next.visit_start} disabled={busy}
           onComplete={time => void change(() => client.completeVisit(id, next.place_id, time))}/>}
-        {awaiting && <div className="decision"><h3><Ticket size={18}/> Обязательный сеанс недостижим</h3>
-          <p>{trip.current_route.explanation} {trip.current_route.lateness_minutes > 0 && <>Опоздание — {trip.current_route.lateness_minutes} мин.</>}</p>
-          {confirm ? <div className="stack"><p>Пропустить обязательный сеанс и пересчитать маршрут?</p>
-            <button className="button primary" disabled={busy} onClick={() => void change(() => client.skipTicket(id))}>Подтвердить и продолжить</button>
-            <button className="button secondary" disabled={busy} onClick={() => setConfirm(false)}>Отмена</button></div>
-            : <button className="button secondary" disabled={busy} onClick={() => setConfirm(true)}>Продолжить без билета</button>}
-        </div>}
+        {awaiting && <TicketDecision key={trip.current_time + trip.current_route.lateness_minutes} result={trip.current_route} busy={busy} onConfirm={() => void change(() => client.skipTicket(id))}/>}
         {trip.trip_status !== "finished" && <AvailabilityForm trip={trip} disabled={busy} onChange={(placeId, available) => void change(() => client.replan(id, { places: trip.initial_request.places.map(p => p.id === placeId ? { ...p, available } : p) }))}/>}
         {trip.trip_status !== "finished" && <button className="button secondary" disabled={busy} onClick={() => void change(() => client.replan(id))}><RefreshCw size={16}/> Пересчитать</button>}
         {busy && <Loading>Обновляем маршрут…</Loading>}{error && <ErrorNotice>{error}</ErrorNotice>}
@@ -99,7 +93,7 @@ function ActiveTrip({ id, city }: { id: string; city: boolean }) {
             <h3>{visit.place_name}</h3><p>{visit.visit_start}–{visit.actual_end_time}{visit.is_ticket && " · Сеанс"}</p></div></li>)}</ol>}
       </section>
     </div>
-    <div className="stack">{geo && !geo.start && <p className="notice">Начальная точка этой прогулки недоступна в данном браузере. История и оставшиеся площадки загружены.</p>}{geo ? <Suspense fallback={<Loading/>}><CityMap geometry={tripMap?.trip === trip ? tripMap.geometry : undefined} showLocation unavailableIds={trip.initial_request.places.filter(p => !p.available).map(p => p.id)} city={geo.city} start={geo.start} venues={geo.venues} result={trip.current_route} ticket={trip.initial_request.ticket} currentId={trip.current_place_id} visited={trip.visited_place_ids}/></Suspense> : <DistrictMap start={start} request={trip.initial_request} result={trip.current_route} current={trip.current_place_id} visited={trip.visited_place_ids}/>}<RouteDetails result={trip.current_route} request={trip.initial_request}/></div>
+    <div className="stack">{geo && !geo.start && <p className="notice">Начальная точка этой прогулки недоступна в данном браузере. История и оставшиеся площадки загружены.</p>}{geo ? <Suspense fallback={<Loading/>}><CityMap geometry={tripMap?.trip === trip ? tripMap.geometry : undefined} showLocation unavailableIds={trip.initial_request.places.filter(p => !p.available).map(p => p.id)} city={geo.city} start={geo.start} venues={geo.venues} result={trip.current_route} ticket={trip.initial_request.ticket} currentId={trip.current_place_id} visited={trip.visited_place_ids}/></Suspense> : <DistrictMap start={start} request={trip.initial_request} result={trip.current_route} current={trip.current_place_id} visited={trip.visited_place_ids} visits={trip.completed_visits}/>}<RouteDetails result={trip.current_route} request={trip.initial_request}/></div>
   </div>;
 }
 

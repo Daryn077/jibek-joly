@@ -6,6 +6,7 @@ import { DistrictMap } from "../components/DistrictMap";
 import { ErrorNotice, Heading, Loading } from "../components/Shared";
 import { MapKindPicker } from "../components/MapKindPicker";
 import { RouteDetails } from "../components/RouteDetails";
+import { TicketDecision } from "../components/TicketDecision";
 import { useMap } from "../hooks/useMap";
 import { errorMessage, timeIsValid, timeMinutes, toRequest, tripKey, type MapKind } from "../state";
 import type { MapData, RouteRequest, RouteResult, Ticket } from "../types/api";
@@ -16,8 +17,7 @@ export default function PlannerPage() {
   const kind = query.get("map") === "ticket" ? "ticket" : "default";
   const data = useMap(kind);
   return <div className="shell section">
-    <Heading category="Демонстрационный режим" title="Планировщик">Выберите время, интерес и сеанс. Маршрут учтёт часы работы площадок.</Heading>
-    <div className="mode-links"><Link to="/city">Путешествие по городу</Link><span aria-current="page">Демонстрационный режим</span></div>
+    <Heading category="Культурный квартал" title="Планировщик">Соберите маршрут по площадкам A, B, C и D. Схема показывает последовательность остановок и время переходов.</Heading>
     {data.loading && <Loading>Загружаем культурный квартал…</Loading>}
     {data.error && <><ErrorNotice>{data.error}</ErrorNotice><button className="button secondary" onClick={data.retry}>Повторить загрузку</button></>}
     {data.map && <Planner key={data.key} map={data.map} kind={kind} changeKind={value => setQuery(value === "ticket" ? { map: value } : {})}/>}
@@ -29,7 +29,7 @@ function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; chang
   const [ticketDraft, setTicketDraft] = useState<Ticket>(() => map.ticket ?? (map.places.some(p => p.id === "B") ? demoTicket : {
     ...demoTicket, place_id: map.places[0].id,
   }));
-  const [last, setLast] = useState<{ request: RouteRequest; result: RouteResult }>();
+  const [last, setLast] = useState<{ request: RouteRequest; result: RouteResult; revision: number }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"plan" | "trip">();
   const navigate = useNavigate();
@@ -54,8 +54,16 @@ function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; chang
       setError("Время окончания сеанса должно быть позже начала.");
       return;
     }
-    setBusy("plan");
-    try { setLast({ request, result: await api.planRoute(request) }); }
+    await runPlan(request);
+  }
+
+  async function runPlan(input: RouteRequest, skipConfirmed = false) {
+    setBusy("plan"); setError("");
+    try {
+      const result = await api.planRoute(input);
+      setLast(previous => ({ request: input, result, revision: (previous?.revision ?? 0) + 1 }));
+      if (skipConfirmed) setRequest(input);
+    }
     catch (err) { setError(errorMessage(err)); }
     finally { setBusy(undefined); }
   }
@@ -93,6 +101,8 @@ function Planner({ map, kind, changeKind }: { map: MapData; kind: MapKind; chang
     <div className="stack"><DistrictMap start={map.start_point} request={last?.request ?? request} result={last?.result}/>
       {last && last.request !== request && <p className="notice">На карте предыдущий расчёт. Постройте маршрут с новыми параметрами.</p>}
       {last && <RouteDetails result={last.result} request={last.request}/>}
+      {last?.result.status === "ticket_unreachable" && last.request === request && request.ticket &&
+        <TicketDecision key={last.revision} result={last.result} busy={Boolean(busy)} onConfirm={() => void runPlan({ ...request, ticket: null }, true)}/>}
       {last?.result.status === "ok" && last.request === request &&
         <button className="button primary start-button" disabled={Boolean(busy)} onClick={() => void start()}>Начать прогулку <ArrowRight size={18}/></button>}
     </div>

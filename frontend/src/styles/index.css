@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../city/city.css";
+@import "./district.css";
 
 @theme {
   --color-forest: #123d32;

@@ -9,6 +9,8 @@ import type { ExperimentResults, ExperimentRun } from "../types/api";
 
 const display = (value: unknown): string => value == null ? "—" : typeof value === "boolean" ? (value ? "Да" : "Нет")
   : typeof value === "object" ? JSON.stringify(value) : String(value);
+const testMaps = ["map_01", "map_02", "map_03", "map_04"];
+const scenarioMap = (run: ExperimentRun) => String(run.scenario_id).split("/")[0];
 function chartRows(runs: ExperimentRun[]) {
   const groups = new Map<string, ExperimentRun[]>();
   runs.forEach(run => {
@@ -28,6 +30,7 @@ export default function AnalyticsPage() {
   const [missing, setMissing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const [map, setMap] = useState("");
   const [scenario, setScenario] = useState("");
   const [algorithm, setAlgorithm] = useState("");
   useEffect(() => {
@@ -43,9 +46,11 @@ export default function AnalyticsPage() {
     });
     return () => { current = false; };
   }, [attempt]);
-  const scenarios = [...new Set(data?.runs.map(run => String(run.scenario_id)) ?? [])];
+  const mapRuns = data?.runs.filter(run => !map || scenarioMap(run) === map) ?? [];
+  const allScenarios = new Set(data?.runs.map(run => String(run.scenario_id)) ?? []);
+  const scenarios = [...new Set(mapRuns.map(run => String(run.scenario_id)))];
   const algorithms = [...new Set(data?.runs.map(run => algorithmLetter(run.algorithm)) ?? [])].sort();
-  const displayed = data?.runs.filter(run => (!scenario || scenario === String(run.scenario_id)) && (!algorithm || algorithm === algorithmLetter(run.algorithm))) ?? [];
+  const displayed = mapRuns.filter(run => (!scenario || scenario === String(run.scenario_id)) && (!algorithm || algorithm === algorithmLetter(run.algorithm)));
   const chart = chartRows(displayed);
   const [runIndex, setRunIndex] = useState<number>();
   const selectedRun = runIndex == null ? undefined : data?.runs[runIndex];
@@ -58,6 +63,15 @@ export default function AnalyticsPage() {
       ["C", "Глобальная оптимизация", "Анализирует весь маршрут с учётом расписания, бюджета и билета."],
     ].map(([id, title, text]) => <article key={id} className="card algorithm"><span className="stop">{id}</span><h2>{title}</h2><p>{text}</p></article>)}</div>
     <details className="card settings scenario-notes"><summary>Условия эксперимента</summary><p>Карты проверяют ожидание открытия, визит до закрытия, выбор перед сеансом и недостижимый билет.</p><ol><li>Исходные условия.</li><li>Один направленный переход длиннее на 5 минут.</li><li>Начало и конец сеанса на 5 минут раньше.</li></ol><p>Перед дополнительным визитом A и B проверяют, можно ли после него успеть на сеанс напрямую.</p></details>
+    <section aria-label="Тестовые карты">
+      <div className="test-maps">{testMaps.map((id, index) => {
+        const runs = data?.runs.filter(run => scenarioMap(run) === id) ?? [];
+        const published = new Set(runs.map(run => String(run.scenario_id))).size;
+        return <article key={id} className="card"><h3>Карта {index + 1}</h3>
+          <p>{runs.length ? published + " сценария · " + runs.length + " прогонов опубликовано" : "Ожидает результатов команды"}</p>
+        </article>;
+      })}</div>
+    </section>
     {loading && <Loading>Загружаем результаты команды…</Loading>}
     {!loading && missing && <Empty>{error}</Empty>}
     {!loading && error && !missing && <ErrorNotice>{error}</ErrorNotice>}
@@ -65,20 +79,21 @@ export default function AnalyticsPage() {
     {!loading && data && !data.runs.length && <Empty>Файл получен. В нём пока нет прогонов.</Empty>}
     {data && data.runs.length > 0 && <div className="stack editor-actions">
       <div className="experiment-kpis">
-        <div className="card"><strong>{scenarios.length}</strong><span>Сценариев</span></div>
+        <div className="card"><strong>{allScenarios.size}</strong><span>Сценариев</span></div>
         <div className="card"><strong>{data.runs.length}</strong><span>Прогонов команды</span></div>
         <div className="card"><strong>{data.runs.filter(r => r.matches_reference === true).length}/{data.runs.filter(r => typeof r.matches_reference === "boolean").length || "—"}</strong><span>Совпадения с эталоном</span></div>
         <div className="card"><strong>{display(data.runs.every(r => Number.isFinite(r.runtime_ms)) ? (data.runs.reduce((total, r) => total + r.runtime_ms, 0) / data.runs.length).toFixed(2) : null)}</strong><span>Среднее время расчёта, мс</span></div>
       </div>
       <section className="card settings"><h2>Результаты прогонов</h2>
-        <p>{scenarios.length} сценариев · {data.runs.length} прогонов · {data.source_file}</p>
+        <p>{allScenarios.size} сценариев · {data.runs.length} прогонов · {data.source_file}</p>
         <div className="fields two analytics-filters">
+          <label>Тестовая карта<select value={map} onChange={e => { setMap(e.target.value); setScenario(""); setRunIndex(undefined); }}><option value="">Все карты</option>{testMaps.filter(id => data.runs.some(run => scenarioMap(run) === id)).map(id => <option value={id} key={id}>Карта {testMaps.indexOf(id) + 1}</option>)}</select></label>
           <label>Сценарий<select value={scenario} onChange={e => setScenario(e.target.value)}><option value="">Все сценарии</option>{scenarios.map(s => <option key={s}>{s}</option>)}</select></label>
           <label>Алгоритм<select value={algorithm} onChange={e => setAlgorithm(e.target.value)}><option value="">Все алгоритмы</option>{algorithms.map(a => <option key={a} value={a}>{algorithmLabels[a] ?? a}</option>)}</select></label>
         </div>
       </section>
       {displayed.length > 0 ? <>
-        <AlgorithmComparison runs={displayed} summary={scenario || algorithm ? {} : data.summary}/>
+        <AlgorithmComparison runs={displayed} summary={map || scenario || algorithm ? {} : data.summary}/>
         <div className="algorithm-grid charts">
           <section className="card settings"><h2>Визиты</h2><ResponsiveContainer width="100%" height={240}><BarChart data={chart}>
             <CartesianGrid strokeDasharray="3 3"/><XAxis dataKey="algorithm"/><YAxis allowDecimals={false}/><Tooltip/><Bar name="Визиты" dataKey="visits" fill="#28705a"/>

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { mocked } from "../../services/api";
 
-const links = [["/", "Главная"], ["/city", "Города"], ["/planner", "Демо"], ["/trip", "Прогулка"], ["/analytics", "Аналитика"]];
+const links = [["/", "Главная"], ["/planner", "Планировщик"], ["/explore", "Площадки"], ["/trip", "Прогулка"], ["/analytics", "Аналитика"]];
 export default function Layout() {
   const [menu, setMenu] = useState(false);
   const location = useLocation();
