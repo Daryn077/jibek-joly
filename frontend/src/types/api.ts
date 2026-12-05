@@ -151,3 +151,42 @@ export interface ApiErrorBody {
   fields: ApiFieldError[];
   details: Record<string, unknown>;
 }
+
+export interface ExperimentRun {
+  scenario_id: string | number;
+  algorithm: string;
+  input_conditions: unknown;
+  expected_result: unknown;
+  actual_result: unknown;
+  ticket_reachable: boolean | null;
+  route: string[] | string;
+  additional_visits_count: number;
+  total_visits_count: number;
+  travel_minutes: number;
+  waiting_minutes: number;
+  finish_time: string | null;
+  remaining_minutes: number | null;
+  lateness_minutes: number | null;
+  matches_reference: boolean | null;
+  runtime_ms: number;
+  earliest_ticket_arrival?: TimeHHMM | null;
+}
+
+export interface ExperimentResults {
+  source_file: string;
+  runs: ExperimentRun[];
+  summary: Record<string, unknown>;
+}
+
+export interface OperationEntry {
+  id: number;
+  timestamp: string;
+  operation: "plan" | "start_trip" | "complete_visit" | "replan" | "skip_ticket";
+  stream: string;
+  trip_id: string | null;
+  notes: string[];
+  input_changes: string[];
+  route_changes: string[];
+  result: Pick<RouteResult, "status" | "route_ids" | "finish_time" | "remaining_minutes" | "ticket_status" | "lateness_minutes"> & { stops: string[] };
+  explanation: string;
+}

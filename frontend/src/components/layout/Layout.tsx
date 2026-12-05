@@ -1,50 +1,24 @@
-import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Footprints, Map } from "lucide-react";
-import HealthBadge from "../common/HealthBadge";
-
-const links = [
-  { to: "/", label: "Планировщик", icon: Map, end: true },
-  { to: "/trip", label: "Прогулка", icon: Footprints, end: false },
-  { to: "/analytics", label: "Эксперименты", icon: BarChart3, end: false },
-];
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { useLocale } from "../../i18n";
 
 export default function Layout() {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-emerald-brand text-white">
-        <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between gap-6">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-wide">
-              JIBEK <span className="text-gold">Joly</span>
-            </h1>
-            <p className="text-sm text-white/80">Ұлы Жібек жолы — жаңа цифрлық бағыт</p>
-          </div>
-          <nav className="flex gap-2">
-            {links.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-                    isActive ? "bg-white/15 text-gold" : "hover:bg-white/10"
-                  }`
-                }
-              >
-                <Icon size={16} /> {label}
-              </NavLink>
-            ))}
-          </nav>
-          <HealthBadge />
-        </div>
-        <div className="ornament-border" />
-      </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
-        <Outlet />
-      </main>
-      <footer className="py-4 text-center text-xs text-ink/60">
-        JIBEK Joly · IT FEST ASTANA 2026 — Co-Pilot · данные условные, карта схематическая
-      </footer>
-    </div>
-  );
+  const { lang, setLanguage, t } = useLocale();
+  return <>
+    <a className="skip-link" href="#main">{t("К содержанию", "Мазмұнға өту", "Skip to content")}</a>
+    <header className="topbar"><div className="workspace top-inner">
+      <Link className="brand" to="/planner">JIBEK <span>Joly</span></Link>
+      <nav aria-label={t("Разделы", "Бөлімдер", "Sections")}>
+        <NavLink to="/planner">{t("Планировщик", "Жоспарлағыш", "Planner")}</NavLink>
+        <NavLink to="/venues">{t("Площадки", "Орындар", "Venues")}</NavLink>
+        <NavLink to="/trip">{t("Моя прогулка", "Менің серуенім", "My walk")}</NavLink>
+        <NavLink to="/lab">{t("Лаборатория", "Зертхана", "Lab")}</NavLink>
+        <NavLink to="/analytics">{t("Эксперименты", "Тәжірибелер", "Experiments")}</NavLink>
+      </nav>
+      <select className="language" aria-label={t("Язык", "Тіл", "Language")} value={lang}
+        onChange={event => setLanguage(event.target.value as typeof lang)}>
+        <option value="kk" lang="kk">Қазақша</option><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option>
+      </select>
+    </div></header>
+    <main id="main" className="workspace" tabIndex={-1}><Outlet/></main>
+  </>;
 }
