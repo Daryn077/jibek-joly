@@ -95,8 +95,9 @@ export default function PlannerPage() {
   const showSample = () => setLast({ input: input ?? null, result: routeResultMock, sample: true });
 
   return <>
-    <header className="page-title"><h1>{t("Планировщик маршрута", "Бағыт жоспарлағышы", "Route planner")}</h1>
-      <p>Jasandy Intellektpen Bağyttardy Esepteu jäne Kesteleu Joly</p></header>
+    <header className="page-title hero"><p className="hero-slogan">{t("Великий Шёлковый путь — новое цифровое направление", "Ұлы Жібек жолы — жаңа цифрлық бағыт", "The Great Silk Road — a new digital path")}</p>
+      <h1>{t("Планировщик маршрута", "Бағыт жоспарлағышы", "Route planner")}</h1>
+      <p>Jasandy Intellektpen Bağyttardy Esepteu jäne Kesteleu Joly · {t("культурный маршрут с учётом расписания", "кестені ескеретін мәдени бағыт", "a cultural route that respects the schedule")}</p></header>
     <form className="planner" onSubmit={plan} noValidate>
       <fieldset className="panel stack" disabled={pending}>
         <h2>{t("Параметры", "Параметрлер", "Parameters")}</h2>

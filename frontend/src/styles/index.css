@@ -129,3 +129,126 @@ details summary { cursor: pointer; }
   .algorithm-grid, .example-compare { grid-template-columns: minmax(0,1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------------------------------------------------------------------------
+   JIBEK Joly · визуальный слой для демонстрации (изумруд, золото, песок).
+   Орнамент — собственный упрощённый мотив «қошқар мүйіз» (SVG), без заимствований.
+   --------------------------------------------------------------------------- */
+:root {
+  --emerald-900: #0c2a23;
+  --emerald-700: #155244;
+  --emerald-500: #1f7a63;
+  --gold-400: #d9b768;
+  --gold-300: #ead39a;
+  --sand-100: #f6f1e6;
+  --ok: #1f7a4f;
+  --warn: #a9741c;
+  --ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='34' viewBox='0 0 64 34'%3E%3Cpath d='M32 30c0-8 6-13 11-13s8 3 8 7-3 5-5 5-3-1-3-3M32 30c0-8-6-13-11-13s-8 3-8 7 3 5 5 5 3-1 3-3M32 30V9m0 0c-3-5-9-5-9 0m9 0c3-5 9-5 9 0' fill='none' stroke='%23d9b768' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+body { background: linear-gradient(180deg, #f4efe4 0, var(--canvas) 420px); }
+
+/* Верхняя панель */
+.topbar { background: var(--emerald-900); border-bottom: 0; box-shadow: 0 1px 0 rgba(217,183,104,.35), 0 8px 24px rgba(12,42,35,.18); position: sticky; top: 0; z-index: 2; }
+.brand { color: #fff; }
+.brand span { color: var(--gold-400); }
+.topbar nav a { color: rgba(255,255,255,.72); }
+.topbar nav a:hover { color: #fff; text-decoration: none; }
+.topbar nav a[aria-current="page"] { color: var(--gold-300); border-bottom-color: var(--gold-400); }
+.language { background: rgba(255,255,255,.08) !important; color: #fff !important; border-color: rgba(255,255,255,.25) !important; }
+.language option { color: var(--ink); }
+
+/* Шапка-герой страниц */
+.page-title { position: relative; overflow: hidden; margin-block: 22px 20px; padding: clamp(26px, 4vw, 54px) clamp(20px, 3vw, 44px) clamp(40px, 4.5vw, 62px);
+  border: 0; border-radius: 16px; color: #fff;
+  background: radial-gradient(120% 140% at 100% 0, rgba(217,183,104,.28), transparent 55%),
+              linear-gradient(135deg, var(--emerald-900) 0, var(--emerald-700) 60%, var(--emerald-500) 100%);
+  box-shadow: 0 18px 40px -22px rgba(12,42,35,.65); }
+.page-title::after { content: ""; position: absolute; inset: auto 0 0 0; height: 34px; background: var(--ornament) repeat-x center / 64px 34px; opacity: .45; }
+.page-title h1 { color: #fff; }
+.page-title p { color: rgba(255,255,255,.78); }
+.page-title .hero-slogan { color: var(--gold-300); font-weight: 700; letter-spacing: .04em; margin: 0 0 10px; font-size: 14px; }
+.page-title button.primary { background: var(--gold-400); color: var(--emerald-900); }
+.page-title button.primary:hover:not(:disabled) { background: var(--gold-300); }
+.page-title button.secondary { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.35); }
+
+/* Панели */
+.panel { border-radius: 12px; box-shadow: 0 10px 30px -24px rgba(12,42,35,.55); }
+.planner > .result { border-top: 4px solid var(--emerald-500); }
+.planner > .panel:first-child { border-top: 4px solid var(--gold-400); }
+button { border-radius: 8px; }
+button.primary { background: linear-gradient(135deg, var(--emerald-700), var(--emerald-500)); box-shadow: 0 6px 16px -10px rgba(21,82,68,.9); }
+button.primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--emerald-900), var(--emerald-700)); }
+
+/* Маршрут бейджами */
+.route-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.route-chips::before { content: "S"; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sand-100); color: var(--muted); font-weight: 800; border: 2px dashed #c9bfa8; }
+.route-chips li { display: flex; align-items: center; gap: 6px; }
+.route-chips li::before { content: "→"; color: var(--gold-ink); font-weight: 800; }
+.route-chips li b { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; color: #fff; font-size: 19px;
+  background: linear-gradient(135deg, var(--emerald-700), var(--emerald-500)); box-shadow: 0 6px 14px -8px rgba(21,82,68,.9); }
+.route-chips li span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.route-chips li.chip-ticket b { background: linear-gradient(135deg, #b8913f, var(--gold-400)); color: var(--emerald-900); }
+.route-status { font-size: 20px; font-weight: 750; color: var(--green); }
+.route-status.bad { color: var(--error); }
+
+/* Итоговые цифры */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.kpis > div { background: var(--sand-100); border-radius: 10px; padding: 9px 11px; border: 1px solid #ebe2cf; }
+.kpis dt { color: var(--muted); font-size: 11.5px; font-weight: 650; }
+.kpis dd { color: var(--emerald-700); font-size: 24px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpis dd small { font-size: 12px; font-weight: 650; color: var(--muted); }
+.kpis dd.kpi-text { font-size: 15px; letter-spacing: 0; }
+.kpis .kpi-good { background: #e7f3ec; border-color: #c7e3d2; }
+.kpis .kpi-good dd { color: var(--ok); }
+.kpis .kpi-tight { background: #fbf2df; border-color: #ecd9ad; }
+.kpis .kpi-tight dd { color: var(--warn); }
+.kpis .kpi-bad { background: #fbe9e6; border-color: #efc9c2; }
+.kpis .kpi-bad dd { color: var(--error); }
+
+/* Шкала маршрута */
+.timeline { margin: 4px 0 0; padding: 26px 12px 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.timeline-track { position: relative; height: 46px; border-radius: 10px; background: repeating-linear-gradient(90deg, #f3f1ea 0 1px, transparent 1px 100%), var(--sand-100); }
+.timeline-seg { position: absolute; top: 7px; bottom: 7px; border-radius: 7px; display: grid; place-items: center; overflow: hidden;
+  animation: seg-in .5s cubic-bezier(.2,.8,.2,1) both; transform-origin: left center; }
+.timeline-seg b { color: #fff; font-size: 13px; font-weight: 800; }
+.seg-travel { background: repeating-linear-gradient(135deg, #9fb3a8 0 4px, #c4d1c9 4px 8px); }
+.seg-wait { background: repeating-linear-gradient(135deg, #e2c77f 0 4px, #f1e1b4 4px 8px); }
+.seg-visit { background: linear-gradient(135deg, var(--emerald-700), var(--emerald-500)); }
+.seg-ticket { background: linear-gradient(135deg, #b8913f, var(--gold-400)); }
+.seg-ticket b { color: var(--emerald-900); }
+.seg-slack { background: transparent; border: 2px dashed #8cc4a6; top: 12px; bottom: 12px; }
+.timeline-ticket-window { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: rgba(217,183,104,.18); outline: 2px solid rgba(184,145,63,.55); outline-offset: -2px; }
+.timeline-deadline { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px solid var(--error); }
+.timeline-deadline em { position: absolute; top: -18px; right: 4px; white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 750; color: var(--error); }
+.timeline-axis { position: relative; height: 20px; margin-top: 4px; }
+.timeline-axis span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.timeline-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.timeline-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.timeline-legend i { display: inline-block; width: 18px; height: 10px; border-radius: 3px; }
+.timeline-legend i.seg-slack { border-width: 1.5px; }
+@keyframes seg-in { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+
+/* Баннер опоздания на билет */
+.ticket-alert { border-radius: 12px; padding: 14px 16px; color: #fff; background: linear-gradient(135deg, #7a2a22, #a8463a); box-shadow: 0 12px 26px -16px rgba(122,42,34,.9); display: grid; gap: 4px; }
+.ticket-alert strong { font-size: 20px; letter-spacing: -.02em; }
+.ticket-alert p { color: rgba(255,255,255,.88); font-size: 13px; }
+.ticket-alert b { color: #fff; }
+
+/* Расписание и исключения */
+.schedule li { border-left: 3px solid var(--emerald-500); border-radius: 0 8px 8px 0; background: #fff; margin-top: 6px; border-top: 0; padding: 8px 12px; }
+.schedule li.is-ticket { border-left-color: var(--gold-400); background: #fdf8ec; }
+.excluded li { border-left: 3px solid #d7cdb8; padding-inline-start: 10px; }
+.explanation { color: var(--muted); font-size: 13.5px; }
+.changes { background: var(--sand-100); border: 1px solid #ebe2cf; border-radius: 12px; padding: 12px 14px; }
+.route-details > *, .changes { animation: fade-up .45s ease both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .timeline-seg, .route-details > *, .changes { animation: none !important; } }
+
+/* Логотип JIBEK Joly */
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none !important; }
+.brand-logo { height: 42px; width: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+.brand { gap: 8px; }
+.page-title.hero::before { content: ""; position: absolute; right: 4%; top: 50%; transform: translateY(-58%);
+  width: clamp(120px, 15vw, 230px); aspect-ratio: 147 / 126; background: url("/logo.png") center / contain no-repeat;
+  filter: brightness(0) invert(1); opacity: .16; pointer-events: none; }
+@media (max-width: 880px) { .page-title.hero::before { display: none; } }

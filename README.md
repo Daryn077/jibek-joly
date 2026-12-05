@@ -59,6 +59,12 @@ npm run dev
 
 Откройте http://127.0.0.1:5173/planner (backend должен быть запущен). Фронтенд направляет запросы `/api/v1` в FastAPI через прокси Vite.
 
+### Публичная демо-ссылка (один сервис)
+
+Backend отдаёт собранный фронтенд сам: после `npm run build` в `frontend/` достаточно
+`python -m uvicorn backend.app.main:app --port 8000` и открыть http://127.0.0.1:8000/planner.
+Для деплоя — корневой `Dockerfile` (сборка фронтенда + FastAPI) и `render.yaml` (Render, бесплатный план).
+
 ### Docker (необязательно)
 
 ```powershell

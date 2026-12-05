@@ -5,10 +5,10 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from .api.router import api_router
-from .config import settings
+from .config import REPO_ROOT, settings
 from .core.exceptions import AppError
 from .schemas.errors import ErrorBody, ErrorResponse, FieldError
 
@@ -56,7 +56,30 @@ def create_app() -> FastAPI:
         return _error(501, ErrorBody(code="NOT_IMPLEMENTED", message=str(exc) or "Ещё не реализовано"))
 
     app.include_router(api_router, prefix=settings.api_prefix)
+    _mount_frontend(app)
     return app
+
+
+def _mount_frontend(app: FastAPI) -> None:
+    """Если фронтенд собран (frontend/dist), backend отдаёт его сам: один сервис, одна ссылка.
+
+    /api/... — только API (неизвестный путь -> JSON 404). Остальные пути — файл из dist,
+    а для маршрутов приложения (/planner, /trip/...) — index.html (SPA).
+    В разработке dist нет, и фронтенд работает через Vite (npm run dev).
+    """
+    dist = (REPO_ROOT / "frontend" / "dist").resolve()
+    index = dist / "index.html"
+    if not index.is_file():
+        return
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def _frontend(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            return _error(404, ErrorBody(code="NOT_FOUND", message=f"Неизвестный адрес API: /{full_path}"))
+        candidate = (dist / full_path).resolve()
+        if full_path and candidate.is_file() and candidate.is_relative_to(dist):
+            return FileResponse(candidate)
+        return FileResponse(index)
 
 
 app = create_app()

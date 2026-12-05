@@ -6,7 +6,7 @@ export default function Layout() {
   return <>
     <a className="skip-link" href="#main">{t("К содержанию", "Мазмұнға өту", "Skip to content")}</a>
     <header className="topbar"><div className="workspace top-inner">
-      <Link className="brand" to="/planner">JIBEK <span>Joly</span></Link>
+      <Link className="brand" to="/planner"><img className="brand-logo" src="/logo-gold.png" alt="" width="54" height="42"/>JIBEK <span>Joly</span></Link>
       <nav aria-label={t("Разделы", "Бөлімдер", "Sections")}>
         <NavLink to="/planner">{t("Планировщик", "Жоспарлағыш", "Planner")}</NavLink>
         <NavLink to="/venues">{t("Площадки", "Орындар", "Venues")}</NavLink>

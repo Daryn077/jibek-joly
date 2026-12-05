@@ -50,10 +50,34 @@ def test_experiment_results_absent_returns_404(client, monkeypatch):
 
 
 def test_experiment_results_from_algorithms_engine(client):
-    """Реальные результаты участника №3 (algorithms/algorithms/results/experiments.json)."""
+    """Реальные результаты участника №3 в формате контракта (scenario_id, runtime_ms, input_conditions)."""
     r = client.get("/api/v1/experiments/results")
     assert r.status_code == 200
     body = r.json()
     assert body["source_file"] == "experiments.json"
-    assert len(body["runs"]) == 36
+    runs = body["runs"]
+    experiment = [run for run in runs if run["scenario_id"].startswith("map")]
+    assert len(experiment) == 36
+    assert {run["scenario_id"].split("__")[0] for run in experiment} == {
+        "map1_wait", "map2_boundary", "map3_greedy_trap", "map4_unreachable"}
+    assert {run["algorithm"] for run in runs} == {"id_order", "earliest_finish", "global_optimization"}
+    for key in ("waiting_minutes", "finish_time", "runtime_ms", "matches_reference", "input_conditions"):
+        assert key in runs[0]
     assert set(body["summary"]) >= {"A", "B", "C"}
+
+
+def test_experiment_runs_replay_exactly_through_api():
+    """Каждый из 36 прогонов, пересчитанный из input_conditions нашим API-путём, даёт тот же маршрут и финиш."""
+    from algorithms import plan_baseline_a, plan_baseline_b, plan_route
+    from algorithms.models import RouteRequest
+    from backend.app.services.experiment_service import get_results
+
+    algos = {"global_optimization": plan_route, "id_order": plan_baseline_a, "earliest_finish": plan_baseline_b}
+    replayed = 0
+    for run in get_results().runs:
+        if "archived_baseline" in run["input_conditions"]:
+            continue
+        result = algos[run["algorithm"]](RouteRequest.model_validate(run["input_conditions"]))
+        assert (result.route_ids, result.finish_time) == (list(run["route"]), run["finish_time"]), run["scenario_id"]
+        replayed += 1
+    assert replayed == 36

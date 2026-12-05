@@ -1,0 +1,8 @@
+# Render Blueprint: New -> Blueprint -> выбрать репозиторий. Один веб-сервис из Dockerfile.
+services:
+  - type: web
+    name: jibek-joly
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
